@@ -1,0 +1,261 @@
+name: Build ArtCraft Launcher Solid-UI Test APK (ISOLATED, NO RELEASE)
+
+on:
+  push:
+    paths:
+      - 'launcher/crates/ui-egui/**'
+      - 'launcher/apps/artcraft-launcher-android/**'
+      - '.github/workflows/artcraft-launcher-solid-ui-test-apk.yml'
+  workflow_dispatch:
+    inputs:
+      release_build:
+        description: 'Optional test build number suffix (integer >= 0)'
+        required: false
+        default: '0'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: artcraft-launcher-solid-ui-test-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      INPUT_RELEASE_BUILD: ${{ inputs.release_build || '0' }}
+      TEST_PACKAGE_ID: com.artcraft.launcher.test
+      TEST_APP_NAME: ArtCraft Launcher Test
+      WINIT_REPO: https://github.com/storytold/winit.git
+      WINIT_SHA: ae48c756a3b81125eb796c0cc6dccf60990d1181
+    steps:
+      - name: Validate workflow inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$INPUT_RELEASE_BUILD" =~ ^[0-9]+$ ]]; then
+            echo "::error::release_build must be a non-negative integer"
+            exit 1
+          fi
+          command -v jq >/dev/null || { echo "::error::jq is required"; exit 1; }
+          command -v python3 >/dev/null || { echo "::error::python3 is required"; exit 1; }
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Ensure pinned vendor/winit is present for launcher workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f vendor/winit/Cargo.toml ]]; then
+            echo "Using repository vendor/winit"
+            exit 0
+          fi
+          echo "vendor/winit not present in checkout; fetching pinned storytold/winit@${WINIT_SHA}"
+          mkdir -p vendor/winit
+          git init -q vendor/winit
+          git -C vendor/winit remote add origin "$WINIT_REPO"
+          git -C vendor/winit fetch --quiet --depth 1 origin "$WINIT_SHA"
+          git -C vendor/winit checkout --quiet --detach FETCH_HEAD
+          test "$(git -C vendor/winit rev-parse HEAD)" = "$WINIT_SHA"
+          test -f vendor/winit/Cargo.toml
+
+      - name: Apply isolated test package ID and app name in runner workspace only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          pkg = os.environ["TEST_PACKAGE_ID"]
+          name = os.environ["TEST_APP_NAME"]
+
+          gradle = Path("launcher/apps/artcraft-launcher-android/android/app/build.gradle")
+          gtext = gradle.read_text(encoding="utf-8")
+          old_id = "applicationId 'com.artcraft.launcher'"
+          new_id = f"applicationId '{pkg}'"
+          if gtext.count(old_id) != 1:
+              raise SystemExit(f"Expected exactly 1 occurrence of {old_id!r} in {gradle}")
+          gradle.write_text(gtext.replace(old_id, new_id, 1), encoding="utf-8")
+
+          strings = Path("launcher/apps/artcraft-launcher-android/android/app/src/main/res/values/strings.xml")
+          stext = strings.read_text(encoding="utf-8")
+          old_name = '<string name="app_name">ArtCraft Launcher</string>'
+          new_name = f'<string name="app_name">{name}</string>'
+          if stext.count(old_name) != 1:
+              raise SystemExit(f"Expected exactly 1 occurrence of {old_name!r} in {strings}")
+          strings.write_text(stext.replace(old_name, new_name, 1), encoding="utf-8")
+
+          print(f"Isolated test identity set to {pkg} ({name})")
+          PY
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Cache cargo registry and git
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ runner.os }}-launcher-cargo-${{ hashFiles('launcher/Cargo.toml', 'launcher/apps/artcraft-launcher-android/Cargo.toml') }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Configure Android SDK and NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          NDK_27=$(find "$SDK_ROOT/ndk" -maxdepth 1 -mindepth 1 -name "27.*" -type d 2>/dev/null | sort -V | tail -n 1 || true)
+          if [[ -n "$NDK_27" ]]; then
+            echo "ANDROID_NDK_HOME=$NDK_27" >> "$GITHUB_ENV"
+          else
+            LATEST_NDK=$(find "$SDK_ROOT/ndk" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort -V | tail -n 1 || true)
+            if [[ -z "$LATEST_NDK" ]]; then
+              echo "::error::No Android NDK found under $SDK_ROOT/ndk"
+              exit 1
+            fi
+            echo "ANDROID_NDK_HOME=$LATEST_NDK" >> "$GITHUB_ENV"
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "BINDGEN_EXTRA_CLANG_ARGS=--target=aarch64-linux-android28" >> "$GITHUB_ENV"
+
+      - name: Run launcher UI unit tests (theme, fonts, widgets)
+        working-directory: ./launcher
+        run: cargo test -p artcraft-launcher-ui-egui --lib -- --nocapture
+
+      - name: Create disposable ephemeral signing key for test APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          TEST_KS="$RUNNER_TEMP/ephemeral-launcher-test.p12"
+          TEST_PASS="$(openssl rand -hex 24)"
+          TEST_ALIAS="ephemeraltest"
+          keytool -genkeypair -noprompt \
+            -storetype PKCS12 \
+            -keystore "$TEST_KS" \
+            -storepass "$TEST_PASS" \
+            -keypass "$TEST_PASS" \
+            -alias "$TEST_ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 7 \
+            -dname "CN=ArtCraft Launcher Test ONLY, OU=CI, O=Test, C=US"
+          echo "::add-mask::$TEST_PASS"
+          echo "EPHEMERAL_KS=$TEST_KS" >> "$GITHUB_ENV"
+          echo "EPHEMERAL_PASS=$TEST_PASS" >> "$GITHUB_ENV"
+          echo "EPHEMERAL_ALIAS=$TEST_ALIAS" >> "$GITHUB_ENV"
+
+      - name: Build isolated ARM64 test APK
+        working-directory: ./launcher/apps/artcraft-launcher-android
+        env:
+          PROFILE: release
+          RELEASE_BUILD: ${{ inputs.release_build || '0' }}
+        run: |
+          set -euo pipefail
+          chmod +x build.sh generate-catalog.sh generate-about.sh android/gradlew
+          export ARTCRAFT_KEYSTORE="$EPHEMERAL_KS"
+          export ARTCRAFT_KEYSTORE_PASSWORD="$EPHEMERAL_PASS"
+          export ARTCRAFT_KEY_PASSWORD="$EPHEMERAL_PASS"
+          export ARTCRAFT_KEY_ALIAS="$EPHEMERAL_ALIAS"
+          ./build.sh
+
+      - name: Verify test APK signature, package isolation, ARM64 payload, and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(grep '^version' launcher/Cargo.toml | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
+          if [[ "$INPUT_RELEASE_BUILD" -gt 0 ]]; then
+            APK_VERSION="${VERSION}-${INPUT_RELEASE_BUILD}"
+          else
+            APK_VERSION="${VERSION}"
+          fi
+          BUILT_APK="launcher/target/android/artcraft-launcher-${APK_VERSION}-arm64-v8a.apk"
+          test -s "$BUILT_APK"
+
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/apksigner" verify --verbose "$BUILT_APK"
+          "$TOOLS/aapt" dump badging "$BUILT_APK" > "$RUNNER_TEMP/badging.txt"
+
+          python3 - "$BUILT_APK" "$RUNNER_TEMP/badging.txt" <<'PY'
+          import os, re, sys, zipfile
+
+          apk, badging_path = sys.argv[1], sys.argv[2]
+          expected_pkg = os.environ["TEST_PACKAGE_ID"]
+          expected_name = os.environ["TEST_APP_NAME"]
+
+          badging = open(badging_path, encoding="utf-8").read()
+          m = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", badging, re.M)
+          if not m or m.group(1) != expected_pkg:
+              raise SystemExit(f"Package identity mismatch: got {m.groups() if m else None}, expected {expected_pkg}")
+          if f"application-label:'{expected_name}'" not in badging:
+              raise SystemExit(f"App label mismatch; expected {expected_name!r}")
+
+          with zipfile.ZipFile(apk) as z:
+              names = set(z.namelist())
+              so = "lib/arm64-v8a/libartcraft_launcher_android.so"
+              if so not in names:
+                  raise SystemExit(f"Missing native library {so}")
+              if "classes.dex" not in names:
+                  raise SystemExit("Missing classes.dex")
+              if "AndroidManifest.xml" not in names:
+                  raise SystemExit("Missing AndroidManifest.xml")
+
+          print(f"PASS: package={m.group(1)} versionCode={m.group(2)} versionName={m.group(3)}")
+          print(f"PASS: APK size={os.path.getsize(apk)} bytes")
+          PY
+
+          mkdir -p out-test-apk
+          OUT_APK="out-test-apk/ArtCraft-Launcher-SolidUI-Test-arm64-v8a.apk"
+          cp "$BUILT_APK" "$OUT_APK"
+          (cd out-test-apk && sha256sum ArtCraft-Launcher-SolidUI-Test-arm64-v8a.apk > SHA256SUMS.txt)
+          cat out-test-apk/SHA256SUMS.txt
+
+      - name: Upload isolated test APK artifact (7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArtCraft-Launcher-SolidUI-Test-APK
+          path: |
+            out-test-apk/ArtCraft-Launcher-SolidUI-Test-arm64-v8a.apk
+            out-test-apk/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Record test-only status summary
+        shell: bash
+        run: |
+          {
+            echo "### ArtCraft Launcher Solid-UI Test APK (NOT A RELEASE)"
+            echo "- Package ID: \`${TEST_PACKAGE_ID}\` (installs side-by-side without replacing \`com.artcraft.launcher\`)"
+            echo "- Display name: \`${TEST_APP_NAME}\`"
+            echo "- Signing: disposable ephemeral CI key (deleted after build; NOT the permanent release key)"
+            echo "- UI: crisp opaque solid surfaces, flat border elevation, zero blur / zero liquid glass"
+            echo "- Device verification: **Pending owner hardware test**"
+            echo "- Published release: **No**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wipe disposable signing key
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/ephemeral-launcher-test.p12"

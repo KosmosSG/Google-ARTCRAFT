@@ -1,0 +1,286 @@
+name: DeckCraft v0.15.0-android.1 original-certificate sign and HANDOFF (no release)
+
+# Owner approved 0.15.0-android.1 device test and permanent sign/publish 2026-11-04.
+# Derive production APK from the owner's exact TEMP-SIGNED test payload; no rebuild.
+on:
+  workflow_dispatch:
+    inputs:
+      rerun_original_signing_approved:
+        description: 'Explicitly authorize repeat original-cert signing into private CI artifact (no release)'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: deckcraft-v0150-android1-original-certificate-one-release
+  cancel-in-progress: false
+
+jobs:
+  sign-verify-publish:
+    if: github.repository == 'KosmosSG/artcraft-android' && github.ref == 'refs/heads/main' && inputs.rerun_original_signing_approved == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: deckcraft-v0.15.0-android.1
+      SOURCE_RUN_ID: '41683732651'
+      SOURCE_ARTIFACT_ID: '13255368982'
+      SOURCE_SHA: '6d6935753f07cedb557206c0c641d3250971c69e'
+      SOURCE_BRANCH: integration/deckcraft-upstream-v0150-20261104
+      SOURCE_ARTIFACT: DeckCraft-v0.15.0-android.1-ARM64-TEMP-SIGNED-and-UNSIGNED
+      SOURCE_TEST_APK: DeckCraft-v0.15.0-android.1-arm64-v8a-TEMP-SIGNED.apk
+      SOURCE_UNSIGNED_BACKUP: DeckCraft-v0.15.0-android.1-arm64-v8a-UNSIGNED.apk
+      SOURCE_APK: source-device-tested-payload-aligned-UNSIGNED.apk
+      APK: deckcraft-v0.15.0-android.1-arm64-v8a.apk
+      PACKAGE: com.artcraft.deckcraft
+      VERSION_NAME: 0.15.0-android.1
+      VERSION_CODE: '100000022'
+      ORIGINAL_CERT_SHA256: 7911c60bdcae5bea6a252e33164855cad150194b8ca567a4f752acd010c80dc9
+
+    steps:
+      - name: Fail closed if this stable release or tag already exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release already exists. Never replace a published APK."
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Tag already exists; refuse to move it."
+            exit 1
+          fi
+          echo "PASS: fresh tag and release only"
+
+      - name: Lock source to exact successful tested ARM64 integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          jq -e --arg sha "$SOURCE_SHA" --arg branch "$SOURCE_BRANCH" '
+             .status=="completed" and .conclusion=="success" and
+             .head_sha==$sha and .head_branch==$branch and
+             .name=="DeckCraft v0.15.0 Android Phase 2 - owner-approved test only"
+          ' <<<"$run" >/dev/null
+          artifact="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SOURCE_ARTIFACT_ID")"
+          jq -e --arg name "$SOURCE_ARTIFACT" --argjson source "$SOURCE_RUN_ID" '
+             .name==$name and (.expired|not) and
+             .workflow_run.id==$source
+          ' <<<"$artifact" >/dev/null
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA" --jq '.sha')" = "$SOURCE_SHA"
+          mkdir -p "$RUNNER_TEMP/deckcraft-source" verified-release
+          gh run download "$SOURCE_RUN_ID" -R "$GITHUB_REPOSITORY" \
+             -n "$SOURCE_ARTIFACT" -D "$RUNNER_TEMP/deckcraft-source"
+          cd "$RUNNER_TEMP/deckcraft-source"
+          test -s "$SOURCE_TEST_APK" && test -s "$SOURCE_UNSIGNED_BACKUP"
+          test -s SHA256SUMS.txt && test -s TEMP-SIGNATURE-VERIFICATION.txt
+          sha256sum --check SHA256SUMS.txt
+          mapfile -d '' apks < <(find . -maxdepth 1 -type f -name '*.apk' -print0)
+          test "${#apks[@]}" -eq 2
+          echo "PASS: immutable device-tested temporary-signed and companion source APKs, SHA256 verified"
+
+      - name: Verify owner-tested TEMP-SIGNED APK and validate identical unsigned payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$manager" || { echo "::error::Android SDK manager missing"; exit 1; }
+          "$manager" --sdk_root="$sdk" --install 'build-tools;35.0.0'
+          echo "BUILD_TOOLS=$sdk/build-tools/35.0.0" >> "$GITHUB_ENV"
+          input="$RUNNER_TEMP/deckcraft-source/$SOURCE_APK"
+          tested="$RUNNER_TEMP/deckcraft-source/$SOURCE_TEST_APK"
+          "$sdk/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$tested" > "$RUNNER_TEMP/test-signer.txt"
+          python3 - "$RUNNER_TEMP/test-signer.txt" <<'PY'
+          import os,re,sys
+          report=open(sys.argv[1]).read()
+          assert any(f'Verified using v{x} scheme (APK Signature Scheme v{x}): true' in report for x in (2,3))
+          found=re.findall(r'^Signer #([0-9]+) certificate SHA-256 digest: ([a-fA-F0-9:]+)',report,re.M)
+          assert len(found)==1 and found[0][0]=='1'
+          assert found[0][1].replace(':','').lower()!=os.environ['ORIGINAL_CERT_SHA256']
+          print("PASS: tested APK is signed with a disposable test certificate, not original signer")
+          PY
+          python3 - "$tested" "$RUNNER_TEMP/deckcraft-source/source-unsealed.apk" <<'PY'
+          import hashlib,sys,zipfile
+          tested,target=sys.argv[1:]
+          def payload(path):
+              with zipfile.ZipFile(path) as z:
+                  assert z.testzip() is None,"APK corrupt"
+                  ns=z.namelist()
+                  assert len(ns)==len(set(ns)),"Duplicate ZIP entry"
+                  assert 'classes.dex' in ns
+                  libs=[n for n in ns if n.startswith('lib/') and n.endswith('.so')]
+                  assert libs and all(n.startswith('lib/arm64-v8a/') for n in libs),libs
+                  assert not any(n.lower().endswith(('.p12','.jks','.keystore')) for n in ns)
+                  return {n:hashlib.sha256(z.read(n)).hexdigest() for n in ns
+                          if not n.upper().startswith('META-INF/') and not n.endswith('/')}
+          verified=payload(tested)
+          with zipfile.ZipFile(tested) as src, zipfile.ZipFile(target,'w') as dst:
+              for entry in src.infolist():
+                  up=entry.filename.upper()
+                  if up.startswith('META-INF/') and (up.endswith(('.RSA','.DSA','.EC','.SF','.MF')) or up.startswith('META-INF/SIG-')):
+                      continue
+                  dst.writestr(entry,src.read(entry.filename))
+          assert payload(target)==verified,'Unsealing modified tested APK payload'
+          print('PASS: compiled app payload from device-tested APK copied without modification')
+          PY
+          "$sdk/build-tools/35.0.0/zipalign" -P 16 -f 4 "$RUNNER_TEMP/deckcraft-source/source-unsealed.apk" "$input"
+          rm "$RUNNER_TEMP/deckcraft-source/source-unsealed.apk"
+          "$sdk/build-tools/35.0.0/zipalign" -c -P 16 4 "$input"
+          python3 - "$tested" "$input" <<'PY'
+          import hashlib,sys,zipfile
+          def payload(path):
+              with zipfile.ZipFile(path) as z:
+                  return {n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()
+                          if not n.upper().startswith('META-INF/') and not n.endswith('/')}
+          assert payload(sys.argv[1])==payload(sys.argv[2]),'Original tested and production-sign input payload differ'
+          print('PASS: byte-for-byte identical application files from owner-tested APK; no recompile')
+          PY
+          if "$sdk/build-tools/35.0.0/apksigner" verify "$input" >/dev/null 2>&1; then
+            echo "::error::Refusing to re-sign unexpected signed source APK"
+            exit 1
+          fi
+          "$sdk/build-tools/35.0.0/aapt" dump badging "$input" > "$RUNNER_TEMP/badging-source.txt"
+          grep -F "name='$PACKAGE'" "$RUNNER_TEMP/badging-source.txt"
+          grep -F "versionCode='$VERSION_CODE'" "$RUNNER_TEMP/badging-source.txt"
+          grep -F "versionName='$VERSION_NAME'" "$RUNNER_TEMP/badging-source.txt"
+          python3 - "$input" <<'PY'
+          import sys,zipfile
+          with zipfile.ZipFile(sys.argv[1]) as f:
+              assert f.testzip() is None, "Corrupt APK"
+              items=f.namelist()
+              assert len(items)==len(set(items)),"Duplicate APK ZIP entry"
+              assert 'classes.dex' in items,"Missing Android bridge classes"
+              libs=[n for n in items if n.startswith("lib/") and n.endswith(".so")]
+              assert libs and all(n.startswith("lib/arm64-v8a/") for n in libs)
+              assert not any(n.lower().endswith((".p12",".jks",".keystore")) for n in items)
+          print("PASS: expected ARM64 native APK, DEX, package, version")
+          PY
+
+      - name: Sign with ORIGINAL DeckCraft certificate, not testing key
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.DECKCRAFT_KEYSTORE_BASE64 }}
+          STOREPASS: ${{ secrets.DECKCRAFT_KEYSTORE_PASSWORD }}
+          KEYALIAS: ${{ secrets.DECKCRAFT_KEY_ALIAS }}
+          KEYPASS: ${{ secrets.DECKCRAFT_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for required in KEYSTORE_B64 STOREPASS KEYALIAS KEYPASS; do
+              if [[ -z "${!required}" ]]; then
+                  echo "::error::Original DeckCraft signing secret $required unavailable"
+                  exit 1
+              fi
+          done
+          keyfile="$RUNNER_TEMP/deckcraft-original.p12"
+          certfile="$RUNNER_TEMP/deckcraft-original.pem"
+          trap 'rm -f "$keyfile" "$certfile"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keyfile"
+          keytool -exportcert -rfc -storetype PKCS12 -keystore "$keyfile" \
+            -alias "$KEYALIAS" -storepass:env STOREPASS > "$certfile"
+          actual="$(openssl x509 -in "$certfile" -outform DER | sha256sum | cut -d' ' -f1)"
+          test "$actual" = "$ORIGINAL_CERT_SHA256" || {
+              echo "::error::Original signing certificate SHA-256 mismatch; STOP"
+              exit 1
+          }
+          "$BUILD_TOOLS/apksigner" sign --ks "$keyfile" --ks-type PKCS12 \
+             --ks-key-alias "$KEYALIAS" --ks-pass env:STOREPASS --key-pass env:KEYPASS \
+             --v2-signing-enabled true --v4-signing-enabled false \
+             --out "verified-release/$APK" "$RUNNER_TEMP/deckcraft-source/$SOURCE_APK"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "verified-release/$APK" \
+             > "$RUNNER_TEMP/deckcraft-signer-report.txt"
+          python3 - "$RUNNER_TEMP/deckcraft-signer-report.txt" <<'PY'
+          import re,sys,os
+          report=open(sys.argv[1]).read()
+          assert any(f"Verified using v{x} scheme (APK Signature Scheme v{x}): true" in report
+                     for x in (2,3)), "APK v2/v3 signature failed"
+          found=re.findall(r'^Signer #(\d+) certificate SHA-256 digest: ([a-fA-F0-9:]+)\s*$',
+                           report,re.M)
+          assert len(found)==1 and found[0][0]=='1', "Unexpected certificate signers"
+          assert found[0][1].replace(':','').lower()==os.environ['ORIGINAL_CERT_SHA256']
+          print("PASS: exactly original DeckCraft certificate, valid v2/v3 APK")
+          PY
+          "$BUILD_TOOLS/aapt" dump badging "verified-release/$APK" \
+             > "$RUNNER_TEMP/badging-signed.txt"
+          grep -F "name='$PACKAGE'" "$RUNNER_TEMP/badging-signed.txt"
+          grep -F "versionCode='$VERSION_CODE'" "$RUNNER_TEMP/badging-signed.txt"
+          grep -F "versionName='$VERSION_NAME'" "$RUNNER_TEMP/badging-signed.txt"
+          python3 - "$RUNNER_TEMP/deckcraft-source/$SOURCE_APK" "verified-release/$APK" <<'PY'
+          import sys,hashlib,zipfile
+          def payload(apk):
+              with zipfile.ZipFile(apk) as z:
+                  return {p:hashlib.sha256(z.read(p)).hexdigest() for p in z.namelist()
+                          if not p.upper().startswith("META-INF/")}
+          assert payload(sys.argv[1])==payload(sys.argv[2]),"Signing modified code or assets"
+          print("PASS: signed APK byte-identical application payload")
+          PY
+          printf '%s\n' "$actual" > verified-release/signing-certificate-sha256.txt
+          (cd verified-release && sha256sum "$APK" > SHA256SUMS.txt)
+
+      - name: Prepare release notes and verify signed handoff files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "verified-release/$APK"
+          test -s verified-release/SHA256SUMS.txt
+          test -s verified-release/signing-certificate-sha256.txt
+          (cd verified-release && sha256sum --check SHA256SUMS.txt)
+          cat > verified-release/RELEASE-NOTES.md <<'NOTES'
+          ## DeckCraft v0.15.0-android.1 — Stable ARM64
+
+          Official upstream DeckCraft v0.15.0 integrated with existing ArtCraft
+          Android enhancements, retaining the tested Android.17 feature baseline.
+          Owner confirmed v0.15.0-android.1 device testing on HONOR MagicPad 4
+          and expressly authorized permanent signing and publication on 2026-11-04.
+
+          - Upstream fixes for multi-shape resizing, monospace font fallback,
+            text insets, layout handling and PPTX round-trip edge cases.
+          - Preserved glossy Dk launcher/in-app icon and left-aligned app menu
+            with Import Fonts, Select Font Folder, Refresh Fonts,
+            Check for Updates and Startup Update Settings.
+          - GPU Diagnostics/About remain in Help. WGPU/Vulkan UI rendering,
+            GPU texture-cache reuse and CPU raster fallback retained.
+          - Ctrl+W D/C/S, Escape, keyboard clipboard, Backspace selected-text
+            deletion, arrows/Shift+arrows and autosave/recovery preserved.
+          - One/two-finger touch and trackpad scrolling, pinch/wheel zoom,
+            dark mode, persisted SAF import, 5000 fonts/4 GiB scan budget.
+          - Secure app-scoped update checker verifies downloaded APK SHA256,
+            original signing identity, package, ABI and version.
+          - Release APK is original-certificate signed from the precise
+            compiled application payload in the OWNER-TESTED temporary APK,
+            with cryptographic payload integrity and signing verification.
+
+          Package: com.artcraft.deckcraft
+          Version: 0.15.0-android.1 (versionCode 100000022)
+          Tested GitHub Actions run: 41683732651
+          Tested source commit: 6d6935753f07cedb557206c0c641d3250971c69e
+          Official upstream commit: 3e178d8f5a59c787a6a53a7ed0f052b3e4a1489f
+
+          IMPORTANT: The production APK cannot update the temporary-key
+          test build in place. Export/backup documents, fonts, settings,
+          SAF grants and recovery data before uninstalling the temp APK.
+          Existing original-certificate installations with lower versionCode
+          can upgrade normally. Other ArtCraft apps remain unchanged.
+          NOTES
+          echo "PASS: verified original-key signed release-ready DeckCraft APK and notes; no public release"
+
+      - name: Upload release-ready ORIGINAL-certificate APK (NO GITHUB RELEASE)
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeckCraft-v0.15.0-android.1-ARM64-ORIGINAL-SIGNED-RELEASE-READY
+          path: verified-release/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Purge signing key and temporary copies
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/deckcraft-original.p12" "$RUNNER_TEMP/deckcraft-original.pem"
+          rm -rf "$RUNNER_TEMP/deckcraft-source" verified-release
+          echo "Original keystore was never committed, uploaded or shared."

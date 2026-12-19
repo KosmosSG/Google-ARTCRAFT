@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "app": "deckcraft",
+  "version": "0.20.0-android.2",
+  "source_commit": "c9426d4852c1e2aef5be4783ced61800370bb33c",
+  "upstream_commit": "99f845c691382f9d6e38d224cd19b617ac49096d",
+  "apk_sha256": "9e7a1de380d12c3ab1815789390b7ea214a7e964eeedb309ad9192d0a729e93a",
+  "apk_size_bytes": 128187381,
+  "baseline": "deckcraft-v0.20.0-android.1",
+  "previous_published_apk_bytes": 128203765,
+  "review_method": "Automated assistant review of pinned Android integration and protected baseline workflows, targeted JNI/input/updater patches and actual CI logs; Clippy and compiled UI suite. Separate Claude review unavailable because of billing_error; no independent human review claimed.",
+  "owner_approval": "Owner reported production APK tested and requested stable publication on 2026-12-08; acceptance recorded at 2cb31c6fd77554ba8b73b4e0097e78070306a5a7. Not a specific waiver of missing metrics or unreported edge-case tests.",
+  "blocking_findings": [],
+  "release_status": "pending_required_evidence",
+  "gates": {
+    "code_review": {
+      "preflight_status": "pass",
+      "method": "Pinned source, Android patch review, compiled behavioral regression and Clippy.",
+      "evidence": [
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47969131842 — source/scope, port checks, all 546 passing UI tests and Clippy.",
+        "Audit docs/DECKCRAFT_TEN_GOLDEN_RULES_20261207.md; candidate input/UI fixes recorded; no unresolved defect demonstrated by these checks."
+      ],
+      "device_pending": [],
+      "limitations": [
+        "Independent Claude review failed for billing reasons, not a code verdict.",
+        "Review does not prove absence of all defects."
+      ]
+    },
+    "performance": {
+      "preflight_status": "pass",
+      "method": "Inspect bounded scheduling, canvas reuse and successful optimized build; no runtime measurements inferred.",
+      "evidence": [
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47969131842 — compiled UI tests and source assertions for cache reuse and repaint scheduling."
+      ],
+      "device_pending": [
+        "Baseline vs candidate cold/warm launch, slide switching/editing and export/frame times"
+      ]
+    },
+    "memory": {
+      "preflight_status": "pass",
+      "method": "Font scan boundary/bounded reads test, cached texture source checks.",
+      "evidence": [
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47969131842 — PASS: 4 GiB arithmetic, bounded reads, exact exhaustion, overrun and negative counts."
+      ],
+      "device_pending": [
+        "Comparable RSS/PSS and repeated open/close memory behavior"
+      ]
+    },
+    "gpu": {
+      "preflight_status": "pass",
+      "method": "Host Vulkan test setup, scene/zoom/animation-specific reuse assertions and Vulkan/GL fallback.",
+      "evidence": [
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47969131842 — GPU renderer, texture reuse and adapter diagnostics checks; full UI suite."
+      ],
+      "device_pending": [
+        "Tablet GPU frame-time, texture memory and sustained rendering comparison"
+      ]
+    },
+    "input": {
+      "preflight_status": "pass",
+      "method": "Native history shortcuts, Back routing, D/C/S, SAF modal and caret tests; owner acceptance.",
+      "evidence": [
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47969131842 — android_ctrl_z_and_ctrl_shift_z_undo_redo_one_edit_at_a_time; android_dcs_regression tests passed.",
+        "Owner reported exact signed APK functional test on 2026-12-08."
+      ],
+      "device_pending": [
+        "Comparative input-to-render latency and stylus/trackpad timing"
+      ]
+    },
+    "battery_thermal": {
+      "preflight_status": "pass",
+      "method": "Source review of bounded repaint paths; no measured battery or thermal claim.",
+      "evidence": [
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47969131842 — 80 ms cold-start pen hover and 24 ms keyboard repaint path source assertions."
+      ],
+      "device_pending": [
+        "Comparable idle and sustained workload power/temperature and throttling measurements"
+      ]
+    },
+    "security": {
+      "preflight_status": "pass",
+      "method": "Artifact checksum, original signer, v2/v3, ABI, alignment, bounded font reads, SAST/dependency workflow results.",
+      "evidence": [
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47995210889 — all 12 workflow jobs successful.",
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47981557341 — original cert, payload continuity and signatures.",
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/48000502972 — APK checksum and identity reverified."
+      ],
+      "device_pending": [
+        "Specific updater wrong-app/older/malformed/invalid-signature or digest rejection evidence not established"
+      ],
+      "limitations": [
+        "CI security success is not equivalent to a complete adversarial updater test."
+      ]
+    },
+    "ui_ux": {
+      "preflight_status": "pass",
+      "method": "Approved candidate and signed production functional acceptance; Android menu/dialog/font host tests.",
+      "evidence": [
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47969131842 — font/menu regression, D/C/S and UI test suite.",
+        "Owner tested signed production artifact 16132612145."
+      ],
+      "device_pending": [
+        "Specific font refresh and Help/menu ordering, startup persistence/default, update channel selection persistence, orientations not individually confirmed"
+      ]
+    },
+    "apk_size": {
+      "preflight_status": "pass",
+      "method": "ARM64-only, strip native symbols, zipalign 16KiB and compare signed/unsigned payload; prior APK comparison.",
+      "evidence": [
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47969131842 — raw APK 150899878 bytes; native library 144615944 to 121865184 bytes.",
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47981557341 — optimized signed APK 128187381 bytes, unchanged payload.",
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47670319132 — previous signed APK 128203765 bytes."
+      ],
+      "device_pending": []
+    },
+    "regression": {
+      "preflight_status": "pass",
+      "method": "Full compiled UI library suite, targeted font document round-trip, modal/SAF/session/input checks, candidate and production owner acceptance.",
+      "evidence": [
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/47969131842 — 546 passed, zero failed, four ignored.",
+        "https://github.com/KosmosSG/artcraft-android/actions/runs/48000502972 — same signed artifact and digest recovered; owner accepted signed version."
+      ],
+      "device_pending": [
+        "Remaining exact-APK feature parity checks are not individually confirmed; see configs/feature-parity.json."
+      ]
+    }
+  },
+  "optimization": {
+    "reference_size_bytes": 150899878,
+    "decision": "reduced",
+    "reason": "Safe native symbol stripping and ARM64-only packaging, 22,712,497 bytes (15.05%) reduction vs raw, 16,384 bytes smaller than previous signed APK. No features intentionally removed."
+  },
+  "certificate_sha256": "7911c60bdcae5bea6a252e33164855cad150194b8ca567a4f752acd010c80dc9",
+  "signed_artifact_id": 16132612145,
+  "limitations": [
+    "Preflight_status describes available automated/source checks, not full device certification or final gate clearance.",
+    "Outstanding required measurements and parity tests remain blocking. No measurement exception is asserted."
+  ]
+}

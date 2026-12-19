@@ -1,0 +1,208 @@
+name: CADCraft v0.22.1 Android.1 Isolated ARM64 Candidate (NO PERMANENT SIGNING)
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_tag:
+        description: Official storytold/cadcraft stable release tag
+        required: true
+        type: string
+        default: v0.22.1
+      upstream_commit:
+        description: Exact 40-char commit SHA for the official upstream tag
+        required: true
+        type: string
+        default: 298515c692d8e90ad93683275c3fbb76b3a4a687
+      android_revision:
+        description: Android revision number (starts at 1 for a new upstream release)
+        required: true
+        type: string
+        default: '1'
+      candidate_package:
+        description: Isolated test package ID (must NOT equal com.artcraft.cadcraft)
+        required: true
+        type: string
+        default: com.artcraft.cadcraft.upstream0221candidate
+      candidate_version_code:
+        description: Monotonic versionCode (must exceed published 16782599)
+        required: true
+        type: string
+        default: '16782600'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cadcraft-isolated-candidate
+  cancel-in-progress: true
+
+jobs:
+  build-candidate:
+    if: github.repository == 'KosmosSG/artcraft-android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    env:
+      CARGO_BUILD_JOBS: '2'
+      UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+      UPSTREAM_COMMIT: ${{ inputs.upstream_commit }}
+      ANDROID_REVISION: ${{ inputs.android_revision }}
+      CANDIDATE_PACKAGE: ${{ inputs.candidate_package }}
+      CANDIDATE_VERSION_CODE: ${{ inputs.candidate_version_code }}
+      PREV_VERSION_CODE: '16782599'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Validate dispatch inputs and source lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+
+          tag = os.environ["UPSTREAM_TAG"]
+          commit = os.environ["UPSTREAM_COMMIT"]
+          rev = os.environ["ANDROID_REVISION"]
+          pkg = os.environ["CANDIDATE_PACKAGE"]
+          vcode_raw = os.environ["CANDIDATE_VERSION_CODE"]
+          prev_code = int(os.environ["PREV_VERSION_CODE"])
+
+          assert re.fullmatch(r"v\d+\.\d+\.\d+", tag), f"Invalid upstream tag: {tag}"
+          assert re.fullmatch(r"[a-f0-9]{40}", commit), f"Invalid commit SHA: {commit}"
+          assert re.fullmatch(r"\d+", rev) and int(rev) >= 1, f"Invalid revision: {rev}"
+          assert re.fullmatch(r"[a-z][a-z0-9_]*(\.[a-z0-9_]+)+", pkg), f"Invalid package ID: {pkg}"
+          assert pkg != "com.artcraft.cadcraft", "Candidate package must stay isolated from production"
+          assert re.fullmatch(r"\d+", vcode_raw), f"Invalid versionCode: {vcode_raw}"
+          vcode = int(vcode_raw)
+          assert vcode > prev_code, f"versionCode {vcode} must exceed baseline {prev_code}"
+
+          lock = json.loads(Path("tools/cadcraft/source-lock.json").read_text(encoding="utf-8"))
+          assert lock["source"]["repository"] == "storytold/cadcraft"
+          print(f"PASS: candidate inputs valid ({tag} @ {commit[:12]}, pkg={pkg}, versionCode={vcode})")
+          PY
+
+      - name: Verify official upstream tag resolves to pinned commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          resolved="$(git ls-remote https://github.com/storytold/cadcraft.git "refs/tags/${UPSTREAM_TAG}" "refs/tags/${UPSTREAM_TAG}^{}" | tail -n 1 | awk '{print $1}')"
+          test "$resolved" = "$UPSTREAM_COMMIT" || {
+            echo "::error::Upstream tag $UPSTREAM_TAG resolved to '$resolved', expected '$UPSTREAM_COMMIT'"
+            exit 1
+          }
+          echo "PASS: $UPSTREAM_TAG matches $UPSTREAM_COMMIT"
+
+      - name: Checkout pinned official CADCraft source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: storytold/cadcraft
+          ref: ${{ inputs.upstream_commit }}
+          path: source/cadcraft
+          persist-credentials: false
+
+      - name: Verify clean upstream checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C source/cadcraft rev-parse HEAD)" = "$UPSTREAM_COMMIT"
+          test -z "$(git -C source/cadcraft status --porcelain)"
+          python3 tools/cadcraft/watch_upstream.py --self-test
+          python3 tools/release_gate_audit.py
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Rust stable for ARM64 Android
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install Android SDK/NDK components and cargo-ndk
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo install cargo-ndk --locked
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk_root" || { echo "::error::Android SDK root not found"; exit 1; }
+          sdkmanager_bin="$(find "$sdk_root/cmdline-tools" -type f -name sdkmanager -print -quit 2>/dev/null || true)"
+          if [[ ! -x "$sdkmanager_bin" && -x "$sdk_root/tools/bin/sdkmanager" ]]; then
+            sdkmanager_bin="$sdk_root/tools/bin/sdkmanager"
+          fi
+          test -x "$sdkmanager_bin" || { echo "::error::sdkmanager not found"; exit 1; }
+          "$sdkmanager_bin" --sdk_root="$sdk_root" --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$sdk_root/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Build isolated ARM64 CADCraft candidate APK (ephemeral key)
+        shell: bash
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          rm -rf keys
+          version_num="${UPSTREAM_TAG#v}"
+          bash build.sh -cadcraft \
+            -tag="$UPSTREAM_TAG" \
+            -packagename="$CANDIDATE_PACKAGE" \
+            -appname="CADCraft Test"
+          apk="$(find output -maxdepth 1 -type f -name 'cadcraft-*.apk' | head -n 1)"
+          test -s "$apk" || { echo "::error::No CADCraft APK produced under output/"; exit 1; }
+          mkdir -p candidate
+          out_name="CADCraft-${UPSTREAM_TAG}-android.${ANDROID_REVISION}-ARM64-ISOLATED-CANDIDATE.apk"
+          cp "$apk" "candidate/$out_name"
+          echo "CANDIDATE_APK=candidate/$out_name" >> "$GITHUB_ENV"
+          echo "CANDIDATE_VERSION_NAME=${version_num}-android.${ANDROID_REVISION}" >> "$GITHUB_ENV"
+
+      - name: Verify ARM64 payload, DEX, resources, badging, signature and SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$CANDIDATE_APK" <<'PY'
+          import sys, zipfile
+          apk = sys.argv[1]
+          with zipfile.ZipFile(apk) as zf:
+              names = zf.namelist()
+              libs = [n for n in names if n.startswith("lib/") and n.endswith(".so")]
+              assert libs and all(n.startswith("lib/arm64-v8a/") for n in libs), f"Unexpected ABIs: {libs}"
+              assert "classes.dex" in names, "Missing classes.dex"
+              assert any(n.startswith("res/") for n in names), "Missing Android resources"
+          print(f"PASS: ARM64-only libraries ({len(libs)}), classes.dex, and resources verified")
+          PY
+          aapt2="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          apksigner="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          badging="$("$aapt2" dump badging "$CANDIDATE_APK")"
+          printf '%s\n' "$badging" | grep -F "name='${CANDIDATE_PACKAGE}'"
+          "$apksigner" verify --verbose --print-certs "$CANDIDATE_APK"
+          (cd candidate && sha256sum *.apk > SHA256SUMS.txt)
+          cat candidate/SHA256SUMS.txt
+          {
+            echo "### CADCraft isolated candidate build complete"
+            echo ""
+            echo "- Upstream: \`${UPSTREAM_TAG}\` (\`${UPSTREAM_COMMIT}\`)"
+            echo "- Isolated package: \`${CANDIDATE_PACKAGE}\`"
+            echo "- Artifact is ephemerally signed for **device testing only** — not a production release."
+            echo ""
+            echo '```'
+            cat candidate/SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload isolated ARM64 candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CADCraft-${{ inputs.upstream_tag }}-android.${{ inputs.android_revision }}-ARM64-ISOLATED-CANDIDATE
+          path: |
+            candidate/*.apk
+            candidate/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Remove disposable local signing material
+        if: always()
+        shell: bash
+        run: rm -rf keys

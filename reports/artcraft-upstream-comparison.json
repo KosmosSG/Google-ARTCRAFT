@@ -1,0 +1,946 @@
+{
+  "generated_at": "2026-12-19T01:41:33+00:00",
+  "android_repository": "KosmosSG/artcraft-android",
+  "complete": true,
+  "apps": [
+    {
+      "app": "photocraft",
+      "official_stable_upstream": {
+        "tag": "v0.24.6",
+        "title": "PhotoCraft v0.24.6",
+        "published_at": "2026-12-10T22:33:27Z",
+        "url": "https://github.com/storytold/photocraft/releases/tag/v0.24.6",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": null,
+        "apk_assets": []
+      },
+      "latest_published_android": {
+        "tag": "photocraft-v0.24.6-android.1",
+        "title": "PhotoCraft v0.24.6-android.1 — Stable ARM64",
+        "published_at": "2026-12-11T07:17:21Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/photocraft-v0.24.6-android.1",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.24.6",
+        "apk_assets": [
+          {
+            "name": "PhotoCraft-v0.24.6-android.1-arm64-v8a.apk",
+            "size_bytes": 88818026,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/photocraft-v0.24.6-android.1/PhotoCraft-v0.24.6-android.1-arm64-v8a.apk",
+            "digest": "sha256:8b400124754331f369b6e0378e8b2b3869bcace2889003790c70e5e1400670fa"
+          }
+        ]
+      },
+      "protected_stable_android_baseline": {
+        "tag": "photocraft-v0.24.6-android.1",
+        "title": "PhotoCraft v0.24.6-android.1 — Stable ARM64",
+        "published_at": "2026-12-11T07:17:21Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/photocraft-v0.24.6-android.1",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.24.6",
+        "apk_assets": [
+          {
+            "name": "PhotoCraft-v0.24.6-android.1-arm64-v8a.apk",
+            "size_bytes": 88818026,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/photocraft-v0.24.6-android.1/PhotoCraft-v0.24.6-android.1-arm64-v8a.apk",
+            "digest": "sha256:8b400124754331f369b6e0378e8b2b3869bcace2889003790c70e5e1400670fa"
+          }
+        ]
+      },
+      "release_gap": "MATCH: published stable Android APK uses current upstream version",
+      "upstream_main": {
+        "sha": "3257bf2425cc88e1d3b1ff7e94d0494555072a91",
+        "url": "https://github.com/storytold/photocraft/commit/3257bf2425cc88e1d3b1ff7e94d0494555072a91",
+        "comparison_to_stable": {
+          "status": "diverged",
+          "ahead_by": 10188,
+          "behind_by": 23,
+          "total_commits": 10000,
+          "url": "https://github.com/storytold/photocraft/compare/v0.24.6...main"
+        },
+        "recent_commits": [
+          {
+            "sha": "3257bf2425cc88e1d3b1ff7e94d0494555072a91",
+            "message": "Merge pull request #22569",
+            "date": "2026-12-18T20:10:00Z",
+            "url": "https://github.com/storytold/photocraft/commit/3257bf2425cc88e1d3b1ff7e94d0494555072a91"
+          },
+          {
+            "sha": "3de1ffbd9a7d256f39618b866067da97e1039f77",
+            "message": "Merge pull request #21834",
+            "date": "2026-12-18T20:10:00Z",
+            "url": "https://github.com/storytold/photocraft/commit/3de1ffbd9a7d256f39618b866067da97e1039f77"
+          },
+          {
+            "sha": "df6d42f1d2cd945e47478a6464818d671ec6d7de",
+            "message": "Merge pull request #26164",
+            "date": "2026-12-18T20:10:00Z",
+            "url": "https://github.com/storytold/photocraft/commit/df6d42f1d2cd945e47478a6464818d671ec6d7de"
+          },
+          {
+            "sha": "2940bcc582df2655c2e3f3a90655b158c421fc42",
+            "message": "Type units list Pixels, Points, Millimeters (#26004)",
+            "date": "2026-12-18T20:10:00Z",
+            "url": "https://github.com/storytold/photocraft/commit/2940bcc582df2655c2e3f3a90655b158c421fc42"
+          },
+          {
+            "sha": "0b3cf6704149ada2129626c0f88a3d2c5c0680cc",
+            "message": "Merge pull request #26145",
+            "date": "2026-12-18T19:52:52Z",
+            "url": "https://github.com/storytold/photocraft/commit/0b3cf6704149ada2129626c0f88a3d2c5c0680cc"
+          }
+        ]
+      },
+      "warnings": [
+        "Upstream tag and main have diverged; do not interpret commits-ahead as ready for release."
+      ]
+    },
+    {
+      "app": "vectorcraft",
+      "official_stable_upstream": {
+        "tag": "v0.26.0",
+        "title": "VectorCraft v0.26.0",
+        "published_at": "2026-12-16T16:51:40Z",
+        "url": "https://github.com/storytold/vectorcraft/releases/tag/v0.26.0",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": null,
+        "apk_assets": []
+      },
+      "latest_published_android": {
+        "tag": "vectorcraft-v0.25.3-android.1",
+        "title": "VectorCraft v0.25.3-android.1 — Stable ARM64",
+        "published_at": "2026-12-10T10:08:24Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/vectorcraft-v0.25.3-android.1",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.25.3",
+        "apk_assets": [
+          {
+            "name": "VectorCraft-v0.25.3-android.1-arm64-v8a.apk",
+            "size_bytes": 150912329,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/vectorcraft-v0.25.3-android.1/VectorCraft-v0.25.3-android.1-arm64-v8a.apk",
+            "digest": "sha256:a349d71cfd1c64944664645ea6c3a728dac3e924dc477f11028de569efdf37b4"
+          }
+        ]
+      },
+      "protected_stable_android_baseline": {
+        "tag": "vectorcraft-v0.25.3-android.1",
+        "title": "VectorCraft v0.25.3-android.1 — Stable ARM64",
+        "published_at": "2026-12-10T10:08:24Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/vectorcraft-v0.25.3-android.1",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.25.3",
+        "apk_assets": [
+          {
+            "name": "VectorCraft-v0.25.3-android.1-arm64-v8a.apk",
+            "size_bytes": 150912329,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/vectorcraft-v0.25.3-android.1/VectorCraft-v0.25.3-android.1-arm64-v8a.apk",
+            "digest": "sha256:a349d71cfd1c64944664645ea6c3a728dac3e924dc477f11028de569efdf37b4"
+          }
+        ]
+      },
+      "release_gap": "NEW STABLE UPSTREAM: Android published release is behind",
+      "upstream_main": {
+        "sha": "4f6d34fc292f9e3207857bbbc1eaa1a55c6a6eae",
+        "url": "https://github.com/storytold/vectorcraft/commit/4f6d34fc292f9e3207857bbbc1eaa1a55c6a6eae",
+        "comparison_to_stable": {
+          "status": "diverged",
+          "ahead_by": 1029,
+          "behind_by": 129,
+          "total_commits": 1029,
+          "url": "https://github.com/storytold/vectorcraft/compare/v0.26.0...main"
+        },
+        "recent_commits": [
+          {
+            "sha": "4f6d34fc292f9e3207857bbbc1eaa1a55c6a6eae",
+            "message": "Merge pull request #12750 from dotCooCoo/perf/anchor-label-coverage",
+            "date": "2026-12-19T01:23:35Z",
+            "url": "https://github.com/storytold/vectorcraft/commit/4f6d34fc292f9e3207857bbbc1eaa1a55c6a6eae"
+          },
+          {
+            "sha": "4dd54921d9e060f932dc31c832de410f532ff3f8",
+            "message": "Merge pull request #12747 from dotCooCoo/perf/hit-cull-by-pointer",
+            "date": "2026-12-19T01:14:57Z",
+            "url": "https://github.com/storytold/vectorcraft/commit/4dd54921d9e060f932dc31c832de410f532ff3f8"
+          },
+          {
+            "sha": "822fc4d860947403563c92645eb8304e1aa25c11",
+            "message": "Merge pull request #12735 from dotCooCoo/fix/translated-unit-names",
+            "date": "2026-12-19T01:14:53Z",
+            "url": "https://github.com/storytold/vectorcraft/commit/822fc4d860947403563c92645eb8304e1aa25c11"
+          },
+          {
+            "sha": "da808aa853531b7ef8d588e58869dcad955316dc",
+            "message": "Merge pull request #12746 from dotCooCoo/fix/change-case-selection-across-frames",
+            "date": "2026-12-19T01:02:41Z",
+            "url": "https://github.com/storytold/vectorcraft/commit/da808aa853531b7ef8d588e58869dcad955316dc"
+          },
+          {
+            "sha": "8d46c10b5a62d150b4eb1468661600dfbdd1c55b",
+            "message": "Smart Guides: hovering tests each nearby anchor for covering art once",
+            "date": "2026-12-19T01:00:00Z",
+            "url": "https://github.com/storytold/vectorcraft/commit/8d46c10b5a62d150b4eb1468661600dfbdd1c55b"
+          }
+        ]
+      },
+      "warnings": [
+        "Upstream tag and main have diverged; do not interpret commits-ahead as ready for release."
+      ]
+    },
+    {
+      "app": "designcraft",
+      "official_stable_upstream": {
+        "tag": "v0.22.0",
+        "title": "DesignCraft v0.22.0",
+        "published_at": "2026-11-28T21:18:29Z",
+        "url": "https://github.com/storytold/designcraft/releases/tag/v0.22.0",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": null,
+        "apk_assets": []
+      },
+      "latest_published_android": {
+        "tag": "designcraft-v0.22.0-android.6",
+        "title": "DesignCraft v0.22.0-android.6",
+        "published_at": "2026-12-09T08:34:59Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/designcraft-v0.22.0-android.6",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.22.0",
+        "apk_assets": [
+          {
+            "name": "DesignCraft-v0.22.0-android.6-arm64-v8a.apk",
+            "size_bytes": 81397670,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/designcraft-v0.22.0-android.6/DesignCraft-v0.22.0-android.6-arm64-v8a.apk",
+            "digest": "sha256:db8d8ae4e5805a17c03d31c7b31aaa296ded863536200a139e20f271c4c4f0d6"
+          }
+        ]
+      },
+      "protected_stable_android_baseline": {
+        "tag": "designcraft-v0.22.0-android.6",
+        "title": "DesignCraft v0.22.0-android.6",
+        "published_at": "2026-12-09T08:34:59Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/designcraft-v0.22.0-android.6",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.22.0",
+        "apk_assets": [
+          {
+            "name": "DesignCraft-v0.22.0-android.6-arm64-v8a.apk",
+            "size_bytes": 81397670,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/designcraft-v0.22.0-android.6/DesignCraft-v0.22.0-android.6-arm64-v8a.apk",
+            "digest": "sha256:db8d8ae4e5805a17c03d31c7b31aaa296ded863536200a139e20f271c4c4f0d6"
+          }
+        ]
+      },
+      "release_gap": "MATCH: published stable Android APK uses current upstream version",
+      "upstream_main": {
+        "sha": "4d61d2be936c46f7ba8280584d36ed2a26be8c3e",
+        "url": "https://github.com/storytold/designcraft/commit/4d61d2be936c46f7ba8280584d36ed2a26be8c3e",
+        "comparison_to_stable": {
+          "status": "diverged",
+          "ahead_by": 2658,
+          "behind_by": 24,
+          "total_commits": 2658,
+          "url": "https://github.com/storytold/designcraft/compare/v0.22.0...main"
+        },
+        "recent_commits": [
+          {
+            "sha": "4d61d2be936c46f7ba8280584d36ed2a26be8c3e",
+            "message": "Move craft-libs to 6f4288ffd: the macOS Save sheet fix (craft-libs#9916) (#4588)",
+            "date": "2026-12-19T00:44:15Z",
+            "url": "https://github.com/storytold/designcraft/commit/4d61d2be936c46f7ba8280584d36ed2a26be8c3e"
+          },
+          {
+            "sha": "0cef5a8f37decd22740245f425f1ce5e4ab691df",
+            "message": "Merge pull request #4309 from aiongg/paste-through-craft-platform",
+            "date": "2026-12-19T00:17:23Z",
+            "url": "https://github.com/storytold/designcraft/commit/0cef5a8f37decd22740245f425f1ce5e4ab691df"
+          },
+          {
+            "sha": "edee0104ddb66f2fe55206b5d6e566999db7b79f",
+            "message": "Frame grids: a last line off the rows keeps its descenders inside the frame",
+            "date": "2026-12-18T22:18:51Z",
+            "url": "https://github.com/storytold/designcraft/commit/edee0104ddb66f2fe55206b5d6e566999db7b79f"
+          },
+          {
+            "sha": "f7a59c302b74488374f20cfaef75d41e70e7bb6e",
+            "message": "Clippy: the clipboard changes pass the workspace lints (needless deref, is_multiple_of, boxed SVG stroke, cfg(test) test modules)",
+            "date": "2026-12-18T21:58:53Z",
+            "url": "https://github.com/storytold/designcraft/commit/f7a59c302b74488374f20cfaef75d41e70e7bb6e"
+          },
+          {
+            "sha": "337401c30140a75f89c4418b9013aeac901d14b7",
+            "message": "Merge branch 'main' of https://github.com/storytold/designcraft into clip-objects",
+            "date": "2026-12-18T21:52:03Z",
+            "url": "https://github.com/storytold/designcraft/commit/337401c30140a75f89c4418b9013aeac901d14b7"
+          }
+        ]
+      },
+      "warnings": [
+        "Upstream tag and main have diverged; do not interpret commits-ahead as ready for release."
+      ]
+    },
+    {
+      "app": "effectcraft",
+      "official_stable_upstream": {
+        "tag": "v0.26.0",
+        "title": "EffectCraft v0.26.0",
+        "published_at": "2026-11-29T09:09:26Z",
+        "url": "https://github.com/storytold/effectcraft/releases/tag/v0.26.0",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": null,
+        "apk_assets": []
+      },
+      "latest_published_android": {
+        "tag": "effectcraft-v0.26.0-android.7",
+        "title": "EffectCraft v0.26.0-android.7 — ARM64",
+        "published_at": "2026-12-10T14:04:09Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/effectcraft-v0.26.0-android.7",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.26.0",
+        "apk_assets": [
+          {
+            "name": "EffectCraft-v0.26.0-android.7-arm64-v8a.apk",
+            "size_bytes": 44603302,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/effectcraft-v0.26.0-android.7/EffectCraft-v0.26.0-android.7-arm64-v8a.apk",
+            "digest": "sha256:9e05839b30cf368e7bbb4a8551b889f38d1028b2ae6d4f71427eb2f8fcc64146"
+          }
+        ]
+      },
+      "protected_stable_android_baseline": {
+        "tag": "effectcraft-v0.26.0-android.7",
+        "title": "EffectCraft v0.26.0-android.7 — ARM64",
+        "published_at": "2026-12-10T14:04:09Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/effectcraft-v0.26.0-android.7",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.26.0",
+        "apk_assets": [
+          {
+            "name": "EffectCraft-v0.26.0-android.7-arm64-v8a.apk",
+            "size_bytes": 44603302,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/effectcraft-v0.26.0-android.7/EffectCraft-v0.26.0-android.7-arm64-v8a.apk",
+            "digest": "sha256:9e05839b30cf368e7bbb4a8551b889f38d1028b2ae6d4f71427eb2f8fcc64146"
+          }
+        ]
+      },
+      "release_gap": "MATCH: published stable Android APK uses current upstream version",
+      "upstream_main": {
+        "sha": "56000ebcb5f65f50213d9120d8b5554f0d43403c",
+        "url": "https://github.com/storytold/effectcraft/commit/56000ebcb5f65f50213d9120d8b5554f0d43403c",
+        "comparison_to_stable": {
+          "status": "diverged",
+          "ahead_by": 1610,
+          "behind_by": 10,
+          "total_commits": 1610,
+          "url": "https://github.com/storytold/effectcraft/compare/v0.26.0...main"
+        },
+        "recent_commits": [
+          {
+            "sha": "56000ebcb5f65f50213d9120d8b5554f0d43403c",
+            "message": "Merge pull request #4916 from arnav-hiwarkar/fix/text-path-editing",
+            "date": "2026-12-18T20:54:27Z",
+            "url": "https://github.com/storytold/effectcraft/commit/56000ebcb5f65f50213d9120d8b5554f0d43403c"
+          },
+          {
+            "sha": "3b30253b71d226c3863621b7b14d7aab67cdfe0a",
+            "message": "Merge pull request #4917 from arnav-hiwarkar/fix/layer-style-stroke-blend",
+            "date": "2026-12-18T20:31:50Z",
+            "url": "https://github.com/storytold/effectcraft/commit/3b30253b71d226c3863621b7b14d7aab67cdfe0a"
+          },
+          {
+            "sha": "bfb72c87b4ba648e0db79f9f46dd59d4af0ed44f",
+            "message": "fix(text): the caret after a right-to-left character takes its trailing edge",
+            "date": "2026-12-18T20:31:25Z",
+            "url": "https://github.com/storytold/effectcraft/commit/bfb72c87b4ba648e0db79f9f46dd59d4af0ed44f"
+          },
+          {
+            "sha": "73aab867538f95121eecb7922d07d978ac429708",
+            "message": "test(render): drop unnecessary f64 casts in stroke colour",
+            "date": "2026-12-18T20:10:18Z",
+            "url": "https://github.com/storytold/effectcraft/commit/73aab867538f95121eecb7922d07d978ac429708"
+          },
+          {
+            "sha": "aa02fac73ed3c119b72a773e54603942a46bb4c1",
+            "message": "GPU: rename WGSL partition (reserved keyword)",
+            "date": "2026-12-18T20:00:42Z",
+            "url": "https://github.com/storytold/effectcraft/commit/aa02fac73ed3c119b72a773e54603942a46bb4c1"
+          }
+        ]
+      },
+      "warnings": [
+        "Upstream tag and main have diverged; do not interpret commits-ahead as ready for release."
+      ]
+    },
+    {
+      "app": "lightcraft",
+      "official_stable_upstream": {
+        "tag": "v0.23.0",
+        "title": "LightCraft v0.23.0",
+        "published_at": "2026-12-13T22:58:14Z",
+        "url": "https://github.com/storytold/lightcraft/releases/tag/v0.23.0",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": null,
+        "apk_assets": []
+      },
+      "latest_published_android": {
+        "tag": "lightcraft-v0.23.0-android.1",
+        "title": "LightCraft v0.23.0-android.1 — Stable ARM64",
+        "published_at": "2026-12-16T12:01:27Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/lightcraft-v0.23.0-android.1",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.23.0",
+        "apk_assets": [
+          {
+            "name": "LightCraft-v0.23.0-android.1-arm64-v8a.apk",
+            "size_bytes": 93055486,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/lightcraft-v0.23.0-android.1/LightCraft-v0.23.0-android.1-arm64-v8a.apk",
+            "digest": "sha256:a78ca074b4c8475e43ac7554dd6bc992fdbe9a33fe8cb05a7f6860a27b3d98ff"
+          }
+        ]
+      },
+      "protected_stable_android_baseline": {
+        "tag": "lightcraft-v0.23.0-android.1",
+        "title": "LightCraft v0.23.0-android.1 — Stable ARM64",
+        "published_at": "2026-12-16T12:01:27Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/lightcraft-v0.23.0-android.1",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.23.0",
+        "apk_assets": [
+          {
+            "name": "LightCraft-v0.23.0-android.1-arm64-v8a.apk",
+            "size_bytes": 93055486,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/lightcraft-v0.23.0-android.1/LightCraft-v0.23.0-android.1-arm64-v8a.apk",
+            "digest": "sha256:a78ca074b4c8475e43ac7554dd6bc992fdbe9a33fe8cb05a7f6860a27b3d98ff"
+          }
+        ]
+      },
+      "release_gap": "MATCH: published stable Android APK uses current upstream version",
+      "upstream_main": {
+        "sha": "e82e71c5fd8c7daea2232ab54aaf5a357f631e26",
+        "url": "https://github.com/storytold/lightcraft/commit/e82e71c5fd8c7daea2232ab54aaf5a357f631e26",
+        "comparison_to_stable": {
+          "status": "diverged",
+          "ahead_by": 1618,
+          "behind_by": 8,
+          "total_commits": 1618,
+          "url": "https://github.com/storytold/lightcraft/compare/v0.23.0...main"
+        },
+        "recent_commits": [
+          {
+            "sha": "e82e71c5fd8c7daea2232ab54aaf5a357f631e26",
+            "message": "Merge pull request #4338",
+            "date": "2026-12-18T21:44:08Z",
+            "url": "https://github.com/storytold/lightcraft/commit/e82e71c5fd8c7daea2232ab54aaf5a357f631e26"
+          },
+          {
+            "sha": "3d2f42e0e63d303f5ac5761b93b3aa3593807161",
+            "message": "Merge pull request #4413",
+            "date": "2026-12-18T21:44:08Z",
+            "url": "https://github.com/storytold/lightcraft/commit/3d2f42e0e63d303f5ac5761b93b3aa3593807161"
+          },
+          {
+            "sha": "5afb550cfa71b804ba633c17971313a2aaec6b82",
+            "message": "Merge pull request #5619",
+            "date": "2026-12-18T21:44:08Z",
+            "url": "https://github.com/storytold/lightcraft/commit/5afb550cfa71b804ba633c17971313a2aaec6b82"
+          },
+          {
+            "sha": "28ab51b1eb2f3a61a8480f2ba8dfd7ed9c84fa47",
+            "message": "Merge pull request #6162 from wanikhawar/fix/masking-pointer-timeout",
+            "date": "2026-12-18T21:44:08Z",
+            "url": "https://github.com/storytold/lightcraft/commit/28ab51b1eb2f3a61a8480f2ba8dfd7ed9c84fa47"
+          },
+          {
+            "sha": "8e09f69175f925bc212fdaac1b623b1114534a26",
+            "message": "Masking tests: give a pointer gesture as long to play out as a settle, so the held-brush test no longer times out under coverage",
+            "date": "2026-12-18T21:24:08Z",
+            "url": "https://github.com/storytold/lightcraft/commit/8e09f69175f925bc212fdaac1b623b1114534a26"
+          }
+        ]
+      },
+      "warnings": [
+        "Upstream tag and main have diverged; do not interpret commits-ahead as ready for release."
+      ]
+    },
+    {
+      "app": "pdfcraft",
+      "official_stable_upstream": {
+        "tag": "v0.23.2",
+        "title": "PdfCraft v0.23.2",
+        "published_at": "2026-12-02T11:09:44Z",
+        "url": "https://github.com/storytold/pdfcraft/releases/tag/v0.23.2",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": null,
+        "apk_assets": []
+      },
+      "latest_published_android": {
+        "tag": "pdfcraft-v0.23.2-android.4",
+        "title": "PDFCraft v0.23.2-android.4 — ARM64",
+        "published_at": "2026-12-09T07:23:58Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/pdfcraft-v0.23.2-android.4",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.23.2",
+        "apk_assets": [
+          {
+            "name": "PDFCraft-v0.23.2-arm64-release.apk",
+            "size_bytes": 49820851,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/pdfcraft-v0.23.2-android.4/PDFCraft-v0.23.2-arm64-release.apk",
+            "digest": "sha256:e4df5430da8a3ef4c9d9c771d94f9dfb06dd2af3c09201b3560049343ac78d8c"
+          }
+        ]
+      },
+      "protected_stable_android_baseline": {
+        "tag": "pdfcraft-v0.23.2-android.4",
+        "title": "PDFCraft v0.23.2-android.4 — ARM64",
+        "published_at": "2026-12-09T07:23:58Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/pdfcraft-v0.23.2-android.4",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.23.2",
+        "apk_assets": [
+          {
+            "name": "PDFCraft-v0.23.2-arm64-release.apk",
+            "size_bytes": 49820851,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/pdfcraft-v0.23.2-android.4/PDFCraft-v0.23.2-arm64-release.apk",
+            "digest": "sha256:e4df5430da8a3ef4c9d9c771d94f9dfb06dd2af3c09201b3560049343ac78d8c"
+          }
+        ]
+      },
+      "release_gap": "MATCH: published stable Android APK uses current upstream version",
+      "upstream_main": {
+        "sha": "bd7cf3677abc83fac4cfe861d04a37cf69ef3113",
+        "url": "https://github.com/storytold/pdfcraft/commit/bd7cf3677abc83fac4cfe861d04a37cf69ef3113",
+        "comparison_to_stable": {
+          "status": "diverged",
+          "ahead_by": 2199,
+          "behind_by": 170,
+          "total_commits": 2199,
+          "url": "https://github.com/storytold/pdfcraft/compare/v0.23.2...main"
+        },
+        "recent_commits": [
+          {
+            "sha": "bd7cf3677abc83fac4cfe861d04a37cf69ef3113",
+            "message": "Merge pull request #9585",
+            "date": "2026-12-18T22:45:26Z",
+            "url": "https://github.com/storytold/pdfcraft/commit/bd7cf3677abc83fac4cfe861d04a37cf69ef3113"
+          },
+          {
+            "sha": "f847b90451f0f661c2251f70e19effe2ebb338ad",
+            "message": "Merge pull request #10502",
+            "date": "2026-12-18T22:45:26Z",
+            "url": "https://github.com/storytold/pdfcraft/commit/f847b90451f0f661c2251f70e19effe2ebb338ad"
+          },
+          {
+            "sha": "8f72da587fa02d6c96f78d27a49e733a5cc7db2e",
+            "message": "In resolve_typed (crates/ui-egui/src/canvas/navigation.rs), a parenthesi",
+            "date": "2026-12-18T22:45:26Z",
+            "url": "https://github.com/storytold/pdfcraft/commit/8f72da587fa02d6c96f78d27a49e733a5cc7db2e"
+          },
+          {
+            "sha": "331dfe4039da8523fec00b7cea15965344208b32",
+            "message": "Page box: go to the last page for a number past the end, say when nothing matches",
+            "date": "2026-12-18T22:12:59Z",
+            "url": "https://github.com/storytold/pdfcraft/commit/331dfe4039da8523fec00b7cea15965344208b32"
+          },
+          {
+            "sha": "0a86e2b3b505b85a13937cf3d05bc0c39fcfb630",
+            "message": "Merge pull request #8208",
+            "date": "2026-12-18T20:27:13Z",
+            "url": "https://github.com/storytold/pdfcraft/commit/0a86e2b3b505b85a13937cf3d05bc0c39fcfb630"
+          }
+        ]
+      },
+      "warnings": [
+        "Upstream tag and main have diverged; do not interpret commits-ahead as ready for release."
+      ]
+    },
+    {
+      "app": "wordcraft",
+      "official_stable_upstream": {
+        "tag": "v0.21.0",
+        "title": "WordCraft v0.21.0",
+        "published_at": "2026-12-09T14:37:43Z",
+        "url": "https://github.com/storytold/wordcraft/releases/tag/v0.21.0",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": null,
+        "apk_assets": []
+      },
+      "latest_published_android": {
+        "tag": "wordcraft-v0.21.0-android.1",
+        "title": "WordCraft v0.21.0-android.1 — Stable ARM64",
+        "published_at": "2026-12-10T21:59:08Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/wordcraft-v0.21.0-android.1",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.21.0",
+        "apk_assets": [
+          {
+            "name": "wordcraft-0.21.0-android.1-arm64-v8a.apk",
+            "size_bytes": 155478525,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/wordcraft-v0.21.0-android.1/wordcraft-0.21.0-android.1-arm64-v8a.apk",
+            "digest": "sha256:8219d3818089ed0be30e29b156d82eb6424b5e166bfbf72f8d57fc5a7e7fa8ee"
+          }
+        ]
+      },
+      "protected_stable_android_baseline": {
+        "tag": "wordcraft-v0.21.0-android.1",
+        "title": "WordCraft v0.21.0-android.1 — Stable ARM64",
+        "published_at": "2026-12-10T21:59:08Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/wordcraft-v0.21.0-android.1",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.21.0",
+        "apk_assets": [
+          {
+            "name": "wordcraft-0.21.0-android.1-arm64-v8a.apk",
+            "size_bytes": 155478525,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/wordcraft-v0.21.0-android.1/wordcraft-0.21.0-android.1-arm64-v8a.apk",
+            "digest": "sha256:8219d3818089ed0be30e29b156d82eb6424b5e166bfbf72f8d57fc5a7e7fa8ee"
+          }
+        ]
+      },
+      "release_gap": "MATCH: published stable Android APK uses current upstream version",
+      "upstream_main": {
+        "sha": "163b1eaccbf6b03b063b1a9326faa33b60b5c374",
+        "url": "https://github.com/storytold/wordcraft/commit/163b1eaccbf6b03b063b1a9326faa33b60b5c374",
+        "comparison_to_stable": {
+          "status": "diverged",
+          "ahead_by": 1525,
+          "behind_by": 13,
+          "total_commits": 1525,
+          "url": "https://github.com/storytold/wordcraft/compare/v0.21.0...main"
+        },
+        "recent_commits": [
+          {
+            "sha": "163b1eaccbf6b03b063b1a9326faa33b60b5c374",
+            "message": "Merge pull request #11499",
+            "date": "2026-12-19T00:22:25Z",
+            "url": "https://github.com/storytold/wordcraft/commit/163b1eaccbf6b03b063b1a9326faa33b60b5c374"
+          },
+          {
+            "sha": "e35811991b557affdaa7dfeb95d493f8fb692046",
+            "message": "Fonts: fallback lists find full, PostScript and localized names past the probe budget (#11435)",
+            "date": "2026-12-19T00:22:25Z",
+            "url": "https://github.com/storytold/wordcraft/commit/e35811991b557affdaa7dfeb95d493f8fb692046"
+          },
+          {
+            "sha": "9d727a2311febb5a774cd3734cd735824bdd730d",
+            "message": "Merge pull request #11498",
+            "date": "2026-12-19T00:10:20Z",
+            "url": "https://github.com/storytold/wordcraft/commit/9d727a2311febb5a774cd3734cd735824bdd730d"
+          },
+          {
+            "sha": "47d8333467d3400eac26e922e569f3a113b9305c",
+            "message": "Layout: an empty section-closing mark under a table is the paragraph above (#11436)",
+            "date": "2026-12-19T00:10:20Z",
+            "url": "https://github.com/storytold/wordcraft/commit/47d8333467d3400eac26e922e569f3a113b9305c"
+          },
+          {
+            "sha": "11ebcf6507e044c413a426a7f01abefb090502fe",
+            "message": "Merge pull request #11493",
+            "date": "2026-12-18T23:38:19Z",
+            "url": "https://github.com/storytold/wordcraft/commit/11ebcf6507e044c413a426a7f01abefb090502fe"
+          }
+        ]
+      },
+      "warnings": [
+        "Upstream tag and main have diverged; do not interpret commits-ahead as ready for release."
+      ]
+    },
+    {
+      "app": "gridcraft",
+      "official_stable_upstream": {
+        "tag": "v0.20.0",
+        "title": "GridCraft v0.20.0",
+        "published_at": "2026-11-29T04:23:55Z",
+        "url": "https://github.com/storytold/gridcraft/releases/tag/v0.20.0",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": null,
+        "apk_assets": []
+      },
+      "latest_published_android": {
+        "tag": "gridcraft-v0.20.0-android.11",
+        "title": "GridCraft v0.20.0-android.11 — Stable ARM64",
+        "published_at": "2026-12-13T06:27:33Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/gridcraft-v0.20.0-android.11",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.20.0",
+        "apk_assets": [
+          {
+            "name": "GridCraft-v0.20.0-android.11-arm64-v8a.apk",
+            "size_bytes": 64432438,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/gridcraft-v0.20.0-android.11/GridCraft-v0.20.0-android.11-arm64-v8a.apk",
+            "digest": "sha256:4f3412c14ef533a52435dc3bf644bc568978ed83599b452c83279689e7884da1"
+          }
+        ]
+      },
+      "protected_stable_android_baseline": {
+        "tag": "gridcraft-v0.20.0-android.11",
+        "title": "GridCraft v0.20.0-android.11 — Stable ARM64",
+        "published_at": "2026-12-13T06:27:33Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/gridcraft-v0.20.0-android.11",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.20.0",
+        "apk_assets": [
+          {
+            "name": "GridCraft-v0.20.0-android.11-arm64-v8a.apk",
+            "size_bytes": 64432438,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/gridcraft-v0.20.0-android.11/GridCraft-v0.20.0-android.11-arm64-v8a.apk",
+            "digest": "sha256:4f3412c14ef533a52435dc3bf644bc568978ed83599b452c83279689e7884da1"
+          }
+        ]
+      },
+      "release_gap": "MATCH: published stable Android APK uses current upstream version",
+      "upstream_main": {
+        "sha": "ecf2ba8094b6f8c83f3c1d5beb251d52eb34a3ce",
+        "url": "https://github.com/storytold/gridcraft/commit/ecf2ba8094b6f8c83f3c1d5beb251d52eb34a3ce",
+        "comparison_to_stable": {
+          "status": "diverged",
+          "ahead_by": 1000,
+          "behind_by": 8,
+          "total_commits": 1000,
+          "url": "https://github.com/storytold/gridcraft/compare/v0.20.0...main"
+        },
+        "recent_commits": [
+          {
+            "sha": "ecf2ba8094b6f8c83f3c1d5beb251d52eb34a3ce",
+            "message": "Merge pull request #5082 from swsammy/fix/functions-regexextract-horizontal-spill",
+            "date": "2026-12-18T16:46:26Z",
+            "url": "https://github.com/storytold/gridcraft/commit/ecf2ba8094b6f8c83f3c1d5beb251d52eb34a3ce"
+          },
+          {
+            "sha": "d72108677929c225ff39fa6aee0a36da84a64563",
+            "message": "Merge pull request #3349",
+            "date": "2026-12-18T12:05:24Z",
+            "url": "https://github.com/storytold/gridcraft/commit/d72108677929c225ff39fa6aee0a36da84a64563"
+          },
+          {
+            "sha": "b8636c375781e25fc6f4fcd6c1131c332c99a8cc",
+            "message": "Merge pull request #3335",
+            "date": "2026-12-18T12:05:24Z",
+            "url": "https://github.com/storytold/gridcraft/commit/b8636c375781e25fc6f4fcd6c1131c332c99a8cc"
+          },
+          {
+            "sha": "d663d080363eaebdcaff57d9c50e2c2ef237a9fe",
+            "message": "Part 8: in `crates/ui-egui/src/ribbon/home.rs` I added a `BORDER_EXTRA_L",
+            "date": "2026-12-18T12:05:24Z",
+            "url": "https://github.com/storytold/gridcraft/commit/d663d080363eaebdcaff57d9c50e2c2ef237a9fe"
+          },
+          {
+            "sha": "dc20214e264ab59230c7ffeb9687191959fcf5d4",
+            "message": "Part 10: note_external_zoom (crates/engine/src/macros/debug.rs) no longe",
+            "date": "2026-12-18T12:02:57Z",
+            "url": "https://github.com/storytold/gridcraft/commit/dc20214e264ab59230c7ffeb9687191959fcf5d4"
+          }
+        ]
+      },
+      "warnings": [
+        "Upstream tag and main have diverged; do not interpret commits-ahead as ready for release."
+      ]
+    },
+    {
+      "app": "filmcraft",
+      "official_stable_upstream": {
+        "tag": "v0.21.1",
+        "title": "FilmCraft v0.21.1",
+        "published_at": "2026-12-07T05:12:12Z",
+        "url": "https://github.com/storytold/filmcraft/releases/tag/v0.21.1",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": null,
+        "apk_assets": []
+      },
+      "latest_published_android": {
+        "tag": "filmcraft-v0.21.1-android.9",
+        "title": "FilmCraft v0.21.1-android.9 — Stable ARM64",
+        "published_at": "2026-12-09T09:28:49Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/filmcraft-v0.21.1-android.9",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.21.1",
+        "apk_assets": [
+          {
+            "name": "FilmCraft-v0.21.1-android.9-arm64-v8a.apk",
+            "size_bytes": 37374965,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/filmcraft-v0.21.1-android.9/FilmCraft-v0.21.1-android.9-arm64-v8a.apk",
+            "digest": "sha256:f51c6bcdd4db8773da8637037b086142b99e5c98d6a51cec23076ea69210a864"
+          }
+        ]
+      },
+      "protected_stable_android_baseline": {
+        "tag": "filmcraft-v0.21.1-android.9",
+        "title": "FilmCraft v0.21.1-android.9 — Stable ARM64",
+        "published_at": "2026-12-09T09:28:49Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/filmcraft-v0.21.1-android.9",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.21.1",
+        "apk_assets": [
+          {
+            "name": "FilmCraft-v0.21.1-android.9-arm64-v8a.apk",
+            "size_bytes": 37374965,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/filmcraft-v0.21.1-android.9/FilmCraft-v0.21.1-android.9-arm64-v8a.apk",
+            "digest": "sha256:f51c6bcdd4db8773da8637037b086142b99e5c98d6a51cec23076ea69210a864"
+          }
+        ]
+      },
+      "release_gap": "MATCH: published stable Android APK uses current upstream version",
+      "upstream_main": {
+        "sha": "2b73242aa68e6e0dfee1e53066547fbc05d78a3a",
+        "url": "https://github.com/storytold/filmcraft/commit/2b73242aa68e6e0dfee1e53066547fbc05d78a3a",
+        "comparison_to_stable": {
+          "status": "ahead",
+          "ahead_by": 3888,
+          "behind_by": 0,
+          "total_commits": 3888,
+          "url": "https://github.com/storytold/filmcraft/compare/v0.21.1...main"
+        },
+        "recent_commits": [
+          {
+            "sha": "2b73242aa68e6e0dfee1e53066547fbc05d78a3a",
+            "message": "Merge pull request #5536",
+            "date": "2026-12-18T12:07:56Z",
+            "url": "https://github.com/storytold/filmcraft/commit/2b73242aa68e6e0dfee1e53066547fbc05d78a3a"
+          },
+          {
+            "sha": "ac07fde5587867c6b57c472e86f43e1bc0e466ff",
+            "message": "Merge pull request #5548",
+            "date": "2026-12-18T12:07:56Z",
+            "url": "https://github.com/storytold/filmcraft/commit/ac07fde5587867c6b57c472e86f43e1bc0e466ff"
+          },
+          {
+            "sha": "b4f5f4122b43a53f80c35e8cd4fd2f07a8f55a57",
+            "message": "Part 6: choosing Burn Captions Into Video now clears `caption_sidecar` a",
+            "date": "2026-12-18T12:07:56Z",
+            "url": "https://github.com/storytold/filmcraft/commit/b4f5f4122b43a53f80c35e8cd4fd2f07a8f55a57"
+          },
+          {
+            "sha": "00961a945e2ea4dab84afee764c8c7562912d6e9",
+            "message": "Part 1: file.exportFrame now creates the parent folder of the final path",
+            "date": "2026-12-18T10:59:26Z",
+            "url": "https://github.com/storytold/filmcraft/commit/00961a945e2ea4dab84afee764c8c7562912d6e9"
+          },
+          {
+            "sha": "4e7f1e7af522582f807752f25cfa2d892b7557f8",
+            "message": "All seven parts are made. `cargo fmt --check` and `cargo clippy -D warni",
+            "date": "2026-12-18T10:17:26Z",
+            "url": "https://github.com/storytold/filmcraft/commit/4e7f1e7af522582f807752f25cfa2d892b7557f8"
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "app": "deckcraft",
+      "official_stable_upstream": {
+        "tag": "v0.20.0",
+        "title": "DeckCraft v0.20.0",
+        "published_at": "2026-11-28T20:55:59Z",
+        "url": "https://github.com/storytold/deckcraft/releases/tag/v0.20.0",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": null,
+        "apk_assets": []
+      },
+      "latest_published_android": {
+        "tag": "deckcraft-v0.20.0-android.4",
+        "title": "DeckCraft v0.20.0-android.4 — Stable ARM64",
+        "published_at": "2026-12-09T07:41:29Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/deckcraft-v0.20.0-android.4",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.20.0",
+        "apk_assets": [
+          {
+            "name": "DeckCraft-v0.20.0-android.4-arm64-v8a.apk",
+            "size_bytes": 128302069,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/deckcraft-v0.20.0-android.4/DeckCraft-v0.20.0-android.4-arm64-v8a.apk",
+            "digest": "sha256:2705449fdb08e491b386831f9777c569e1ae48318941dd41f0b7cc8f34d0c8de"
+          }
+        ]
+      },
+      "protected_stable_android_baseline": {
+        "tag": "deckcraft-v0.20.0-android.4",
+        "title": "DeckCraft v0.20.0-android.4 — Stable ARM64",
+        "published_at": "2026-12-09T07:41:29Z",
+        "url": "https://github.com/KosmosSG/artcraft-android/releases/tag/deckcraft-v0.20.0-android.4",
+        "is_prerelease": false,
+        "github_prerelease": false,
+        "upstream_version": "0.20.0",
+        "apk_assets": [
+          {
+            "name": "DeckCraft-v0.20.0-android.4-arm64-v8a.apk",
+            "size_bytes": 128302069,
+            "url": "https://github.com/KosmosSG/artcraft-android/releases/download/deckcraft-v0.20.0-android.4/DeckCraft-v0.20.0-android.4-arm64-v8a.apk",
+            "digest": "sha256:2705449fdb08e491b386831f9777c569e1ae48318941dd41f0b7cc8f34d0c8de"
+          }
+        ]
+      },
+      "release_gap": "MATCH: published stable Android APK uses current upstream version",
+      "upstream_main": {
+        "sha": "120de28109029e7f436ec9ee7cb60c8ba225a051",
+        "url": "https://github.com/storytold/deckcraft/commit/120de28109029e7f436ec9ee7cb60c8ba225a051",
+        "comparison_to_stable": {
+          "status": "diverged",
+          "ahead_by": 1068,
+          "behind_by": 10,
+          "total_commits": 1068,
+          "url": "https://github.com/storytold/deckcraft/compare/v0.20.0...main"
+        },
+        "recent_commits": [
+          {
+            "sha": "120de28109029e7f436ec9ee7cb60c8ba225a051",
+            "message": "Merge pull request #2330",
+            "date": "2026-12-18T18:32:39Z",
+            "url": "https://github.com/storytold/deckcraft/commit/120de28109029e7f436ec9ee7cb60c8ba225a051"
+          },
+          {
+            "sha": "f18dab520bba135fe9953c6caf1bcad2ce84e813",
+            "message": "editor: a command-started clip is measured from the selection it was issued with (#2328)",
+            "date": "2026-12-18T18:32:39Z",
+            "url": "https://github.com/storytold/deckcraft/commit/f18dab520bba135fe9953c6caf1bcad2ce84e813"
+          },
+          {
+            "sha": "6651d57bf46456d29eb09067387118c807084891",
+            "message": "Merge pull request #2663 from NallavanVallavan/fix/2130-font-color-last-colour",
+            "date": "2026-12-18T16:46:36Z",
+            "url": "https://github.com/storytold/deckcraft/commit/6651d57bf46456d29eb09067387118c807084891"
+          },
+          {
+            "sha": "63b700fe3d5dbdd5188669c322e96a9f5660d02c",
+            "message": "Merge pull request #3124",
+            "date": "2026-12-18T14:27:30Z",
+            "url": "https://github.com/storytold/deckcraft/commit/63b700fe3d5dbdd5188669c322e96a9f5660d02c"
+          },
+          {
+            "sha": "aa3b3d0284300247812230296947dd3db9cc38c4",
+            "message": "Register alias for deferred close regression",
+            "date": "2026-12-18T14:27:30Z",
+            "url": "https://github.com/storytold/deckcraft/commit/aa3b3d0284300247812230296947dd3db9cc38c4"
+          }
+        ]
+      },
+      "warnings": [
+        "Upstream tag and main have diverged; do not interpret commits-ahead as ready for release."
+      ]
+    }
+  ],
+  "errors": []
+}

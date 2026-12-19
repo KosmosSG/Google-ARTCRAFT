@@ -1,0 +1,57 @@
+name: Golden Rules owner-test APK evidence audit (read-only)
+on:
+  workflow_run:
+    workflows:
+      - "PhotoCraft v0.24.2 Android.2 - published feature migration and ARM64 TEST"
+      - "VectorCraft v0.25.2-android.1 Upstream Integration ARM64 TEST ONLY"
+      - "WordCraft v0.20.1 Android.6 Clean Runtime Port ARM64 TEMP TEST ONLY"
+      - "PDFCraft fresh input and ARM64 candidate gate"
+      - "FilmCraft v0.21.0 Android.2 input and theme recovery TEST (DISPOSABLE)"
+      - "EffectCraft v0.26.0-android.3 isolated ARM64 integration test"
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful owner-controlled candidate build run ID
+        required: true
+        type: string
+      app:
+        description: App ID (required for candidate workflows not in the automatic allow-list)
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: golden-pretest-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'KosmosSG/artcraft-android' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+      MANUAL_APP: ${{ inputs.app || '' }}
+    steps:
+      - name: Checkout trusted central gate only
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Authenticate completed source workflow before downloading artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > candidate-run.json
+          python3 tools/golden_pretest_run_audit.py candidate-run.json --run-id "$RUN_ID" --manual-app "$MANUAL_APP"
+      - name: Validate exact APK and ten-rule report (data only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p candidate-artifacts
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -D candidate-artifacts
+          python3 tools/golden_pretest_run_audit.py candidate-run.json --run-id "$RUN_ID" --manual-app "$MANUAL_APP" --artifacts candidate-artifacts | tee "$RUNNER_TEMP/golden-pretest-result.json"
+          echo 'PASS: artifact-bound pre-test evidence validated; no physical device acceptance or public release authorized.' >> "$GITHUB_STEP_SUMMARY"

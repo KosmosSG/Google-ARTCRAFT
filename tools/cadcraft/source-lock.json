@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "app": "cadcraft",
+  "display_name": "CADCraft",
+  "official_version": "0.22.1",
+  "source": {
+    "repository": "storytold/cadcraft",
+    "tag": "v0.22.1",
+    "commit": "298515c692d8e90ad93683275c3fbb76b3a4a687"
+  },
+  "android": {
+    "package": "com.artcraft.cadcraft",
+    "candidate_package": "com.artcraft.cadcraft.upstream0221candidate",
+    "next_android_revision": 1,
+    "min_next_version_code": 16782600,
+    "target_abi": "arm64-v8a"
+  },
+  "previous_published_android_baseline": {
+    "tag": "cadcraft-v0.21.0-android.7",
+    "upstream_tag": "v0.21.0",
+    "upstream_commit": "8c0f7658a3cadea9c9b303bd1cc80b5108328bc6",
+    "version_code": 16782599,
+    "apk_asset": "CADCraft-v0.21.0-android.7-arm64-v8a.apk",
+    "apk_sha256": "bdaed5f41f62aaedd1a9be2c865780904348d9ea4802195192ac3ffa5f14fd2b"
+  },
+  "review_checklist": [
+    "Android API/build compatibility (JDK 21, Rust stable, NDK 27.2.12479018, targetSdk 35)",
+    "Offline native ARM64 DWG worker and DWG header validation before storage commit",
+    "Compact Save As dialog with DWG/DXF dropdown and native SAF document picker",
+    "Left/right edge swipe minimizes app; physical Escape stays isolated from system Back",
+    "Approved CADCraft icon, stylus controls, file associations (dwg/dwt/dxf), and in-app updater",
+    "Monotonic versionCode > 16782599, package com.artcraft.cadcraft, and permanent signing certificate continuity",
+    "Golden Rules 10-gate pre-test assessment before owner handoff and publication"
+  ]
+}

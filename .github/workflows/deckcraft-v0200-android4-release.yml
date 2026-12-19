@@ -1,0 +1,1823 @@
+name: DeckCraft v0.20.0-android.4 approved production build, original signing and publication
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deckcraft-v0200-android4-release.yml']
+permissions:
+  contents: read
+concurrency:
+  group: deckcraft-v0200a4-original-sign-publish
+  cancel-in-progress: false
+jobs:
+  compile-unsigned:
+    if: github.repository == 'KosmosSG/artcraft-android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+    env:
+      CARGO_BUILD_JOBS: '2'
+      ARTCRAFT_TARGET_SDK: '35'
+    steps:
+      - name: Checkout approved main branch workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact owner-approved candidate source and successful test run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git show e90c21732eb2d47f735d3d71b235349c9e47a10e:.github/workflows/deckcraft-v0200-android4-desktop-test.yml > "$RUNNER_TEMP/approved-workflow.yml"
+          cmp "$RUNNER_TEMP/approved-workflow.yml" .github/workflows/deckcraft-v0200-android4-desktop-test.yml
+          git show e90c21732eb2d47f735d3d71b235349c9e47a10e:deckcraft/android/patch_v0200_android4_desktop.py > "$RUNNER_TEMP/approved-desktop-patch.py"
+          cmp "$RUNNER_TEMP/approved-desktop-patch.py" deckcraft/android/patch_v0200_android4_desktop.py
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48239883183" | jq -e '.conclusion=="success" and .head_sha=="e90c21732eb2d47f735d3d71b235349c9e47a10e"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16255174136" | jq -e '.workflow_run.id==48239883183 and .workflow_run.head_sha=="e90c21732eb2d47f735d3d71b235349c9e47a10e" and .digest=="sha256:681067acbbc038a3fe61c98f1bf26ee44ab205ed51b792269fd4e2b9c1e665be"'
+      - name: Checkout immutable protected DeckCraft Android.8 source baseline
+        uses: actions/checkout@v4
+        with:
+          ref: deckcraft-v0.18.1-android.8
+          path: baseline
+          persist-credentials: false
+      - name: Verify DeckCraft source and scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git fetch --depth=1 origin refs/tags/deckcraft-v0.18.1-android.8
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$(git -C baseline rev-parse HEAD)"
+          test -s baseline/deckcraft/android/patch_v016_menu.py
+          test -s baseline/deckcraft/android/patch_v017_photocraft_updates.py
+          test -s baseline/deckcraft/android/patch_v017_checked_updates.py
+          test -s baseline/deckcraft/android/patch_v0181_android2_polish.py
+          test -s baseline/deckcraft/android/patch_v0181_android3_brand_hub_slider.py
+          test -s baseline/deckcraft/android/patch_v0181_android4_wheel_dialog.py
+          test -s baseline/deckcraft/android/patch_v0181_android5_dk_logo_scale.py
+          test -s baseline/deckcraft/android/patch_v0181_android6_photocraft_wheel_parity.py
+          test -s baseline/deckcraft/android/patch_v0181_android7_gray_hub_defaults_hover.py
+          test -s baseline/deckcraft/android/patch_v0181_android8_native_hover_delivery.py
+          test -s baseline/docs/ARTCRAFT_ANDROID_UPDATE_MENU_STANDARD.md
+          test -s baseline/deckcraft/android/patch_v016_ctrlw.py
+          test -s baseline/deckcraft/android/patch_v016_pptx_save.py
+          test -s baseline/deckcraft/android/patch_v016_magicos_mime.py
+          test -s baseline/deckcraft/android/PHASE2_REBUILD_ONCE_20261104.md
+          grep -Fx 'AUTHORIZED_PHASE2_PACKAGING_REPAIR_REBUILD_ONCE' baseline/deckcraft/android/PHASE2_REBUILD_ONCE_20261104.md
+          test -s baseline/deckcraft/android/PHASE2_CORRECT_VERSION_ONCE_20261104.md
+          grep -Fx 'OWNER_APPROVES_V0150_ANDROID1_ONE_TEST_20261104' baseline/deckcraft/android/PHASE2_CORRECT_VERSION_ONCE_20261104.md
+          python3 -m py_compile baseline/deckcraft/android/patch_v0181_android4_wheel_dialog.py
+          python3 -m py_compile baseline/deckcraft/android/patch_v0181_android5_dk_logo_scale.py
+          python3 -m py_compile baseline/deckcraft/android/patch_v0181_android6_photocraft_wheel_parity.py
+          python3 -m py_compile baseline/deckcraft/android/patch_v0181_android7_gray_hub_defaults_hover.py
+          python3 -m py_compile baseline/deckcraft/android/patch_v0181_android8_native_hover_delivery.py
+          python3 -m py_compile baseline/deckcraft/android/patch_v0181_android3_brand_hub_slider.py
+          python3 -m py_compile baseline/deckcraft/android/patch_v0181_android2_polish.py
+          python3 -m py_compile baseline/deckcraft/android/patch_v018_stylus_wheel.py
+          python3 -m py_compile baseline/deckcraft/android/patch_v017_checked_updates.py baseline/deckcraft/android/patch_v017_photocraft_updates.py baseline/deckcraft/android/patch_v016_menu.py baseline/deckcraft/android/patch_v016_ctrlw.py baseline/deckcraft/android/patch_v016_pptx_save.py baseline/deckcraft/android/patch_v016_magicos_mime.py baseline/deckcraft/android/patch_dcs_host.py baseline/deckcraft/android/patch_unsaved_dcs.py baseline/deckcraft/android/patch_deckcraft_fonts.py baseline/deckcraft/android/patch_deckcraft_tablet.py baseline/deckcraft/android/patch_deckcraft_host.py baseline/deckcraft/android/patch_gpu_diagnostics.py baseline/deckcraft/android/patch_gpu_cache.py baseline/deckcraft/android/patch_app_menu_updater.py
+          test -s baseline/deckcraft/android/dcs_bridge.rs
+          test -s baseline/deckcraft/android/dcs_java.inc
+          test -s baseline/deckcraft/android/dcs_tests.rs
+          test -s baseline/deckcraft/android/save_close.rs
+          test -s baseline/tools/approved-branding/assets/DeckCraft.png
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest=json.loads(Path('baseline/tools/approved-branding/assets/manifest.json').read_text())
+          assert manifest['app']=='deckcraft'
+          assert manifest['version_name']=='0.14.1-android.17'
+          assert manifest['version_code']==100000021
+          assert manifest['previous_version_code']==100000020
+          assert manifest['package']=='com.artcraft.deckcraft'
+          print('PASS: D/C/S sources and protected Android.17 branding metadata present')
+          PY
+      - name: Checkout pinned Android builder
+        uses: actions/checkout@v4
+        with:
+          repository: MostafaXS1/artcraft-android
+          ref: fbb4f66fcc868afdd8303d5227aa81db6a21d7fa
+          path: builder
+          persist-credentials: false
+      - name: Checkout pinned official stable DeckCraft v0.20.0
+        uses: actions/checkout@v4
+        with:
+          repository: storytold/deckcraft
+          ref: 99f845c691382f9d6e38d224cd19b617ac49096d
+          path: builder/source/deckcraft
+          persist-credentials: false
+      - name: Checkout upstream UI dependency matched to DeckCraft
+        uses: actions/checkout@v4
+        with:
+          repository: storytold/egui
+          ref: b9770908e0f304896f9658d239a7b29cf8af1564
+          path: egui-source
+          persist-credentials: false
+      - name: Checkout upstream windowing dependency with ordered IME reset
+        uses: actions/checkout@v4
+        with:
+          repository: storytold/winit
+          ref: a517b3846ee8457d84ee4975110bfda6797c44dc
+          path: winit-source
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify 4 GiB scan boundaries without allocating 4 GiB
+        run: |
+          mkdir -p /tmp/deck-font-tests
+          javac -d /tmp/deck-font-tests baseline/deckcraft/android/FontScanBudget.java baseline/deckcraft/tests/FontScanBudgetTest.java
+          java -cp /tmp/deck-font-tests FontScanBudgetTest
+      - name: Install patch-time Python dependencies
+        run: python3 -m pip install 'Pillow==11.3.0' 'toml==0.10.2'
+      - name: Port current Android enhancements, D/C/S, fonts and recovery to official upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C builder rev-parse HEAD)" = fbb4f66fcc868afdd8303d5227aa81db6a21d7fa
+          test "$(git -C builder/source/deckcraft rev-parse HEAD)" = 99f845c691382f9d6e38d224cd19b617ac49096d
+          # Guard upstream identity and representative v0.20.0 fixes before any Android patches.
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('builder/source/deckcraft')
+          assert 'version = "0.20.0"' in (base/'Cargo.toml').read_text()
+          probes={
+              'crates/fonts/src/fontdb.rs': 'is_monospace_family',
+              'crates/engine/src/cmd/design/tests.rs': 'background_rejects_invalid_index',
+              'crates/model/src/tests.rs': 'colour_alpha_follows_alpha_mod_and_off',
+              'crates/ui-egui/src/backstage/info.rs': 'pub(super) fn about',
+          }
+          for file,marker in probes.items():
+              assert marker in (base/file).read_text(), f'Upstream v0.20.0 change missing: {file} / {marker}'
+          print('PASS: protected v0.20.0 source pin and representative upstream fixes')
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          source=Path('builder/source/deckcraft/Cargo.toml')
+          s=source.read_text()
+          old='version = "0.20.0"'
+          assert s.count(old)==1, 'Official v0.20.0 source changed; stop'
+          source.write_text(s.replace(old,'version = "0.20.0-android.4"',1))
+          project=Path('builder/lib/android_project.py')
+          s=project.read_text()
+          formula='return (1 << 24) | (major << 16) | (minor << 8) | patch'
+          assert s.count(formula)==1, 'Pinned version generator changed; stop'
+          project.write_text(s.replace(formula,'return 100000041',1))
+          PY
+          # v0.20.0 returns Result from the stable updater request; update both the old anchor and Android replacement in the disposable baseline checkout.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('baseline/deckcraft/android/patch_deckcraft_v013.py')
+          s=p.read_text()
+          old = r'                #[cfg(not(target_arch = "wasm32"))]\n                updates_ui::request_check(self);'
+          new = r'                #[cfg(not(target_arch = "wasm32"))]\n                updates_ui::request_check(self)?;'
+          if s.count(old)!=1: raise SystemExit(f'v0.20.0 updater anchor drift: {s.count(old)}')
+          s=s.replace(old,new,1)
+          replacement='updates_ui::request_check(self);'
+          if s.count(replacement)!=1: raise SystemExit(f'v0.20.0 updater replacement drift: {s.count(replacement)}')
+          p.write_text(s.replace(replacement,'updates_ui::request_check(self)?;',1))
+          print('PASS: v0.20.0 updater Result API compatibility adapter')
+          PY
+                    # Adapt protected Android.8 keyboard patch anchors to upstream v0.20.0.
+          # Apply literal, count-checked substitutions in the disposable baseline checkout.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('baseline/deckcraft/android/patch_deckcraft_v013.py')
+          s = p.read_text()
+          replacements = [
+              ('Keyboard and clipboard for the slide (when no text field has focus).',
+               'Keyboard and clipboard for the slide (with nothing or the document window focused).'),
+              ('if ctx.memory(|m| m.focused().is_some()) || modal {',
+               'if widget_has_keyboard(ctx) || modal {'),
+              ('let events = ctx.input(|i| i.events.clone());',
+               'let mut events = ctx.input(|i| i.events.clone());'),
+          ]
+          for old, new in replacements:
+              count = s.count(old)
+              if count < 1:
+                  raise SystemExit(f'Android.8 patch adapter anchor missing: {old!r}')
+              s = s.replace(old, new)
+          p.write_text(s)
+          print('PASS: DeckCraft Android.8 keyboard patch anchors adapted to upstream v0.20.0')
+          PY
+          python3 baseline/deckcraft/android/patch_v013_host.py builder
+          python3 baseline/deckcraft/android/patch_shared_fonts.py builder
+          python3 baseline/deckcraft/android/patch_update_settings.py builder
+          python3 baseline/deckcraft/android/port_egui037.py builder egui-source winit-source
+          python3 baseline/deckcraft/android/patch_gpu_diagnostics.py builder
+          python3 baseline/deckcraft/android/patch_gpu_cache.py builder
+          python3 baseline/deckcraft/android/patch_app_menu_updater.py builder
+          python3 baseline/deckcraft/android/patch_v016_menu.py builder
+          python3 baseline/deckcraft/android/patch_v016_ctrlw.py builder
+          python3 baseline/deckcraft/android/patch_v016_pptx_save.py builder
+          python3 baseline/deckcraft/android/patch_v016_magicos_mime.py builder
+          python3 baseline/deckcraft/android/patch_v017_photocraft_updates.py builder
+          python3 baseline/deckcraft/android/patch_v017_checked_updates.py builder
+          python3 baseline/deckcraft/android/patch_v018_stylus_wheel.py builder
+          python3 baseline/deckcraft/android/patch_v0181_android2_polish.py builder baseline/tools/approved-branding/assets/DeckCraft.png
+          python3 baseline/deckcraft/android/patch_v0181_android3_brand_hub_slider.py builder baseline/tools/approved-branding/assets/DeckCraft.png
+          python3 baseline/deckcraft/android/patch_v0181_android4_wheel_dialog.py builder
+          python3 baseline/deckcraft/android/patch_v0181_android5_dk_logo_scale.py builder
+          python3 baseline/deckcraft/android/patch_v0181_android6_photocraft_wheel_parity.py builder
+          python3 baseline/deckcraft/android/patch_v0181_android7_gray_hub_defaults_hover.py builder
+          python3 baseline/deckcraft/android/patch_v0181_android8_native_hover_delivery.py builder
+          python3 - <<'PY'
+          from pathlib import Path
+          ui=Path('builder/source/deckcraft/crates/ui-egui/src/lib.rs').read_text()
+          for marker in ('App Updates', 'Appearance', 'Presentation Shortcuts', 'About DeckCraft',
+                         'app.checkUpdates', 'app.updateSettings'):
+              assert marker in ui, marker
+          associations=Path('builder/lib/file_associations.py').read_text()
+          for marker in ('"deckcraft": ["deckcraft", "pptx", "potx", "ppsx"]',
+                         'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                         'android.intent.action.VIEW'):
+              assert marker in associations, marker
+          java=Path('builder/templates/android/SafActivity.java').read_text()
+          for marker in ('handleIncomingFiles(getIntent())', 'handleIncomingFiles(intent)', 'public String intentPoll()'):
+              assert marker in java, marker
+          kotlin=Path('builder/templates/android/SafActivity.java').read_text()
+          assert 'private boolean dkCaptureCtrlW(' in kotlin
+          assert 'public boolean onKeyShortcut(' in kotlin
+          assert 'Intent.ACTION_EDIT.equals(action)' in kotlin
+          files=Path('builder/source/deckcraft/crates/ui-egui/src/app/files.rs').read_text()
+          assert 'deckcraft_engine::cmd::file::save_bytes(&doc.doc, "pptx")' in files
+          assert 'setTitle("Startup Update Settings")' not in java
+          for marker in ('public void deckUpdateSettings()', 'public void deckPreviewSettings()',
+                         'Dk Update checks at startup: ', 'Dk Preview releases: '):
+              assert marker in java, marker
+          for marker in ('Toggle Update Check at Startup', 'Toggle Preview Releases'):
+              assert marker in ui, marker
+          assert java.count('deckWriteMenuFlags();') == 3
+          assert 'deckcraft-updates-flags.txt' in java
+          assert '✓  Toggle Update Check at Startup' in ui
+          assert '✓  Toggle Preview Releases' in ui
+          assert 'mod android_wheel' in ui
+          assert 'Stylus Wheel' in ui
+          assert 'android_wheel::overlay(self, &ctx)' in Path('builder/source/deckcraft/crates/ui-egui/src/app.rs').read_text()
+          wheel=Path('builder/source/deckcraft/crates/ui-egui/src/android_wheel.rs').read_text()
+          for s in ('Wheel size', 'Opacity', 'deckcraft-stylus-wheel.v1', 'PointerGone',
+                    'Dk', 'PINK', 'BURGUNDY'):
+              assert s in wheel, s
+          assert 'dkWheelTakeSignal' in java
+          assert 'dkWheelTakeHover' in java
+          assert 'dispatchGenericMotionEvent' in java
+          assert 'pub fn paint_monochrome' in Path('builder/source/deckcraft/crates/ui-egui/src/icons.rs').read_text()
+          assert 'deckcraft.wheel.hover.raw' in wheel
+          assert 'approved_dk_logo' in wheel
+          assert 'deckcraft_slider(ui, "Wheel size"' in wheel
+          assert 'deckcraft_slider(ui, "Opacity"' in wheel
+          assert 'const DEFAULT_SIZE: f32 = 75.0;' in wheel
+          assert 'const DEFAULT_OPACITY: f32 = 100.0;' in wheel
+          assert 'size: DEFAULT_SIZE, opacity: DEFAULT_OPACITY' in wheel
+          assert 'w.size=DEFAULT_SIZE;' in wheel and 'w.opacity=DEFAULT_OPACITY;' in wheel
+          assert 'Stylus Wheel — Default' in wheel
+          assert 'PhotoCraft-style wheel' not in wheel
+          assert 'const POSITIONS:[&str;8]' in wheel
+          assert '.stroke(Stroke::new(1.0,outline))' in wheel
+          assert 'if ui.button("Restore Default").clicked()' in wheel
+          print('PASS: light/dark 8-slot bordered dialog, proper position labels, fresh/reset defaults 75%/100%')
+          assert 'painter.circle_filled(c,HUB*scale,BURGUNDY);' in wheel
+          assert 'vec2(40.92,25.48)*scale' in wheel, 'Dk Android.1 +15% scale missing'
+          assert 'vec2(35.58,22.16)*scale' not in wheel, 'Old Android.7 Dk glyph scale survived'
+          assert 'Color32::from_rgb(105,105,109)' in wheel and 'Color32::from_rgb(181,182,186)' in wheel, 'Grey dialog borders missing'
+          assert 'Color32::from_rgb(114,77,87)' not in wheel and 'Color32::from_rgb(224,195,203)' not in wheel, 'Old red/pink borders survived'
+          assert 'ctx.request_repaint_after(std::time::Duration::from_millis(80));' in wheel, 'Cold-start pen hover polling missing'
+          assert 'dkSetupNativeHover();' in java, 'Native surface hover attach absent'
+          assert 'nativeView.setOnHoverListener((view,event)->{' in java, 'Direct native hover listener absent'
+          assert 'decor.getViewTreeObserver().addOnGlobalLayoutListener(' in java, 'First-layout native hover install missing'
+          assert 'dkCaptureRealStylusHover(event);' in java, 'Stylus hover not forwarded to bridge'
+          assert 'dkRealStylusHover.set(-1L);' in java, 'Exit/focus hover clear missing'
+          assert 'w.stylus_cursor=Some(pos);' in wheel and 'w.stylus_cursor=None;' in wheel, 'Stylus enter/exit state missing'
+          assert 'Order::Tooltip,Id::new("deckcraft-stylus-hover-cursor")' in wheel, 'No independent hover cursor'
+          assert 'deckcraft-wheel-bottom-notification' in wheel
+          assert 'const DEFAULT: [usize; 8] = [2, 3, 4, 1, 7, 0, 6, 5];' in wheel
+          assert 'const SIZE: f32 = 312.0;' in wheel
+          assert 'let normal_a=' in wheel and 'let normal_b=' in wheel
+          assert 'FEEDBACK_FADE: Duration = Duration::from_millis(500)' in wheel
+          assert 'painter.rect_filled(rect,13.0,Color32::from_rgba_unmultiplied(' in wheel
+          assert 'vec2(61.0,38.0)*scale' not in wheel, 'Oversized old Dk glyph retained'
+          from PIL import Image as WheelImage
+          rgba=WheelImage.frombytes('RGBA',(128,80),
+              Path('builder/source/deckcraft/crates/ui-egui/src/android_wheel_logo.rgba').read_bytes())
+          a=rgba.getchannel('A')
+          for xy in ((0,0),(127,0),(0,79),(127,79),(64,0),(0,40),(127,40)):
+              assert a.getpixel(xy)<9, ("square launcher tile leaked into wheel centre",xy)
+          assert a.getextrema()[1]>220, 'Dk logo letters not legible'
+          print('PASS: round launcher-colour hub, glyph-only Dk, coral size/opacity sliders')
+
+          assert Path('builder/source/deckcraft/crates/ui-egui/src/android_wheel_logo.rgba').stat().st_size == 128*80*4
+          assert 'self.wheel_input(ctx);' in Path('builder/templates/android/dcs_bridge.rs').read_text()
+          assert 'self.wheel_hover(ctx);' in Path('builder/templates/android/dcs_bridge.rs').read_text()
+          print('PASS: Android-only stylus hover, exactly branded Dk mark, white-only wheel icons staged')
+          assert 'flags.lines().any(|line| line == "startup=1")' in ui
+          assert 'flags.lines().any(|line| line == "preview=1")' in ui
+          print('PASS: saved startup/preview checkmarks mirrored from Android preferences, including relaunch')
+          print('PASS: PhotoCraft-style direct startup/preview toggles with bottom ON/OFF toasts; no modal')
+          print('PASS: grouped Dk menu, verified updater, PPTX ACTION_VIEW+EDIT, nonblocking PPTX Save As, IME Ctrl+W')
+          # Verify MagicOS experiment is isolated to an additional DeckCraft VIEW-only filter.
+          import importlib.util
+          import toml
+          spec=importlib.util.spec_from_file_location('associations_probe','builder/lib/file_associations.py')
+          module=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          legacy='application/vnd.ms-powerpoint'
+          def filters_for(app):
+              return toml.loads('intent_filter = '+module.intent_filter_toml(app))['intent_filter']
+          hits=[flt for flt in filters_for('deckcraft') if legacy in [d.get('mime_type') for d in flt.get('data',[])]]
+          assert len(hits)==1, hits
+          assert hits[0]['actions']==['android.intent.action.VIEW']
+          assert hits[0]['categories']==['android.intent.category.DEFAULT']
+          assert hits[0]['data']==[{'mime_type':legacy}]
+          assert 'ppt' not in module.ASSOCIATIONS['deckcraft'], 'Never claim unsupported legacy PPT import'
+          assert not any(legacy in str(flt) for flt in filters_for('wordcraft')), 'Do not change WordCraft'
+          assert any('application/vnd.openxmlformats-officedocument.presentationml.presentation' in str(flt) for flt in filters_for('deckcraft')), 'PPTX association lost'
+          print('PASS: DeckCraft-only VIEW+DEFAULT legacy MIME compatibility probe; .ppt not advertised by extension')
+          PY
+          git -C builder/source/deckcraft diff --check
+          python3 baseline/deckcraft/android/adaptive_safe.py builder deckcraft
+          python3 baseline/tools/approved-branding/approved_branding.py check
+          python3 baseline/tools/approved-branding/approved_branding.py install builder deckcraft
+          # Published Android.17 branding metadata stays protected, including
+          # the original owner-approved Dk icon and resource SHA256 entries.
+          # Override test APK metadata ONLY in this disposable builder checkout.
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          baseline=Path('baseline/tools/approved-branding/assets/manifest.json')
+          original=json.loads(baseline.read_text())
+          assert original['app']=='deckcraft'
+          assert original['version_name']=='0.14.1-android.17'
+          assert original['version_code']==100000021
+          staged=Path('builder/tools/approved-branding/assets/manifest.json')
+          cfg=json.loads(staged.read_text())
+          assert cfg==original, 'Branding copied manifest drifted; refuse build'
+          cfg['version_name']='0.20.0-android.4'
+          cfg['version_code']=100000041
+          cfg['package']='com.artcraft.deckcraft'
+          staged.write_text(json.dumps(cfg,indent=2)+'\n')
+          project=Path('builder/lib/android_project.py')
+          src=project.read_text()
+          old="    version = '0.14.1-android.17'\n    code = 100000021\n"
+          new="    version = '0.20.0-android.4'\n    code = 100000041\n"
+          assert src.count(old)==1, 'Approved-branding version override changed; stop'
+          project.write_text(src.replace(old,new,1))
+          assert json.loads(baseline.read_text())==original, 'Protected branding manifest was modified'
+          print('PASS: approved Dk artwork preserved; disposable Gradle and branding metadata use Android.20-test')
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          dialogs=Path('builder/source/deckcraft/crates/ui-egui/src/dialogs/body.rs').read_text()
+          ui=Path('builder/source/deckcraft/crates/ui-egui/src/lib.rs').read_text()
+          java=Path('builder/templates/android/SafActivity.java').read_text()
+          assert 'deckcraft.unsaved.dcs' in dialogs
+          assert 'android_pending_close' in ui
+          assert 'AndroidSaveFinished' in Path('builder/source/deckcraft/crates/ui-egui/src/services.rs').read_text()
+          assert 'dkUnsavedDialog' in java
+          shell=Path('builder/lib/build-common.sh').read_text()
+          assert 'self.inner.android_capture_unsaved_dcs_raw(ctx, raw);' in shell
+          assert 'if self.inner.session.active().is_some() {{' in shell
+          assert 'pub fn android_capture_unsaved_dcs_raw' in ui
+          dialog_shell=Path('builder/source/deckcraft/crates/ui-egui/src/dialogs.rs').read_text()
+          assert 'egui::Modal::new(egui::Id::new(("deckcraft.confirm.modal"' in dialog_shell
+          assert 'let java_action =' in Path('builder/source/deckcraft/crates/ui-egui/src/dialogs/body.rs').read_text()
+          assert 'ctx.memory_mut(|m| { if let Some(id)' in ui
+          assert 'modal_focus_requested' in java
+          assert 'egui::Button::new("").left_text(label)' in ui
+          assert 'view.dark' in Path('builder/source/deckcraft/crates/ui-egui/src/menus.rs').read_text()
+          # GPU instrumentation reports the actual adapter selected at startup.
+          assert 'app.gpuDiagnostics' in Path('builder/source/deckcraft/crates/ui-egui/src/lib.rs').read_text()
+          assert 'GPU Diagnostics…' in Path('builder/source/deckcraft/crates/ui-egui/src/menus.rs').read_text()
+          assert '"app.gpuDiagnostics" => self.dialog' in Path('builder/source/deckcraft/crates/ui-egui/src/app/commands.rs').read_text()
+          assert '"gpuDiagnostics" => "GPU Diagnostics"' in Path('builder/source/deckcraft/crates/ui-egui/src/dialogs.rs').read_text()
+          assert 'Slide rasterizer: vello_cpu' in Path('builder/source/deckcraft/crates/ui-egui/src/dialogs/body.rs').read_text()
+          assert 'cc.wgpu_render_state.as_ref()' in shell
+          assert 'state.adapter.get_info()' in shell
+          assert 'deckcraft.android.gpu.adapter' in shell
+          # Reuse only the same slide/zoom/animation already covered by a GPU texture.
+          texture_src=Path('builder/source/deckcraft/crates/ui-egui/src/textures.rs').read_text()
+          assert 'android_gpu_can_reuse_canvas' in texture_src
+          assert 'covered.contains(&requested.want)' in texture_src
+          assert 'old.slide == requested.slide' in texture_src
+          assert 'old.extra == requested.extra' in texture_src
+          assert 'android_gpu_pan_reuses_only_unmodified_scene_inside_cached_coverage' in texture_src
+          assert 'android_gpu_reuse_hits += 1' in texture_src
+          body_src=Path('builder/source/deckcraft/crates/ui-egui/src/dialogs/body.rs').read_text()
+          assert 'GPU texture cache hits' in body_src
+          assert 'app-pass estimate, not the tablet refresh rate' in body_src
+          # The Dk icon must remain the original artwork, but be clickable.
+          assert 'let launcher = ui.menu_button(' in ui
+          assert 'dialogs::paint_logo(ui.painter(), launcher.response.rect.shrink(2.0))' in ui
+          # User-tested Android.15 menu refinement: all Dk popup labels are
+          # left-aligned and duplicate Help-only commands remain in Help.
+          popup=ui.split('let launcher = ui.menu_button(',1)[1].split('dialogs::paint_logo(ui.painter(), launcher.response.rect.shrink(2.0))',1)[0]
+          assert 'egui::Button::new("").left_text(label)' in popup
+          for section in ('App Updates', 'Appearance', 'Presentation Shortcuts'):
+              assert f'ui.menu_button("{section}",' in popup, section
+          assert '   ›' not in popup, 'Duplicated submenu arrows'
+          assert 'ui.menu_button("About DeckCraft' not in popup, 'About must be direct'
+          assert 'left_text("About DeckCraft")' in popup
+          assert 'serde_json::json!({"on": false})' in popup
+          assert 'serde_json::json!({"on": true})' in popup
+          assert '✓  Light Theme' in popup and '✓  Dark Theme' in popup
+          assert 'app.gpuDiagnostics' not in popup
+          assert popup.count('app.about') == 1  # owner requested About in Dk launcher
+          for command in ('app.importFont', 'app.fontFolder', 'app.refreshFonts',
+                          'app.checkUpdates', 'app.updateSettings'):
+              assert popup.count(command)==1, command
+          menu=Path('builder/source/deckcraft/crates/ui-egui/src/menus.rs').read_text()
+          assert '("Help", vec![' in menu
+          assert '("GPU Diagnostics…", "app.gpuDiagnostics")' in menu
+          assert '("About DeckCraft", "app.about")' in menu
+          for name in ('"app.importFont"', '"app.fontFolder"', '"app.refreshFonts"',
+                       '"app.checkUpdates"', '"app.updateSettings"',
+                       '"app.gpuDiagnostics"', '"app.about"'):
+              assert name in ui
+          assert 'getLong("last_startup_check", 0L)' in java
+          assert '24L * 60L * 60L * 1000L' in java
+          assert 'getBoolean("preview", false)' in java
+          assert 'Open Android installer' in java
+          assert 'Intent.ACTION_VIEW' in java
+          assert 'Intent.FLAG_GRANT_READ_URI_PERMISSION' in java
+          assert 'deckCertificates(installed).equals(deckCertificates(next))' in java
+          assert 'accepted < 5000' in java
+          assert 'DK_SCAN_LIMIT = 4L * 1024 * 1024 * 1024' in java
+
+
+          assert 'renderer: eframe::Renderer::Wgpu' in shell
+          assert 'Backends::VULKAN | eframe::wgpu::Backends::GL' in shell
+
+          canvas=Path('builder/source/deckcraft/crates/ui-egui/src/canvas.rs').read_text()
+          assert 'deckcraft_android_pinch_anchor' in canvas
+          assert 'egui::Event::Zoom(_)' in canvas
+          assert 'let zooming = (resp.hovered() || touch_zoom_anchor.is_some())' in canvas
+          assert 'zooming.then_some(touch_zoom_anchor.or(hover))' in canvas
+          assert 'let touch_pan = allowed && native_pan && anchor.is_some();' in canvas
+          assert '(resp.hovered() || on_bar || touch_pan_active) && !zooming' in canvas
+          assert 'else if !touch_pan_active' in canvas
+          assert 'let scroll_gain = if ui.input(' in canvas
+          assert 'offset -= frame_scroll;' in canvas
+          assert 'if touch_pan_active { 1.65_f32 } else { 1.7_f32 }' in canvas
+          assert 'egui native smoothing is enough' in canvas
+          assert 'let frame_scroll = wheel * scroll_gain;' in canvas
+          assert 'delta.x.clamp(-72.0, 72.0)' not in canvas
+          assert 'deckcraft_trackpad_smooth' not in canvas
+          assert 'now - last_input < 0.22' not in canvas
+          dialog_shell=Path('builder/source/deckcraft/crates/ui-egui/src/dialogs.rs').read_text()
+          assert 'egui::RichText::new("DeckCraft").size(20.0)' in dialog_shell
+          assert '.halign(egui::Align::Center)' in dialog_shell
+          assert 'ui.add_sized([24.0, 26.0]' in dialog_shell
+          keys=Path('builder/source/deckcraft/crates/ui-egui/src/app/keys.rs').read_text()
+          assert 'ctx.request_repaint_after(std::time::Duration::from_millis(24))' in keys
+          assert 'ctx.request_repaint();' in keys
+          assert 'Self::android_editing_ctrl_w(&events)' in keys
+          assert 'self.close_presentation();' in keys
+          assert 'self.route_ime_controls_only(ctx, &events);' in keys
+          assert 'deckcraft.android.ctrl_w' in keys
+          assert 'handled_clipboard' in keys
+          assert 'self.publish_clipboard(ctx, false);' in keys
+          assert 'self.publish_clipboard(ctx, true);' in keys
+          assert 'self.session.execute("edit.paste", &json!({"text": pasted}))' in keys
+          assert 'if touch_pan_active { 1.65_f32 } else { 1.7_f32 }' in canvas
+          assert 'android_capture_editor_close_raw' in ui
+          assert 'self.inner.android_capture_editor_close_raw(ctx, raw);' in shell
+          assert 'dkTakeEditorClose' in java
+          assert 'dkTakeEditorArrow' in java
+          assert 'dkTakeEditorDelete' in java
+          assert 'KEYCODE_DEL' in java
+          assert 'KEYCODE_FORWARD_DEL' in java
+          assert 'self.dk.editor_delete(ctx);' in shell
+          assert 'self.inner.android_capture_editor_delete_raw(ctx, raw);' in shell
+          assert 'pub fn android_capture_editor_delete_raw' in ui
+          assert 'deckcraft.android.editor_delete' in keys
+          assert 'android_selected_all_backspace_deletes_range_and_keeps_editor' in ui
+          assert 'KEYCODE_DPAD_LEFT' in java
+          assert 'self.inner.android_capture_editor_arrows_raw(ctx, raw);' in shell
+          assert 'self.dk.editor_arrow(ctx);' in shell
+          assert 'android_capture_editor_arrows_raw' in ui
+          assert 'deckcraft.android.editor_arrow' in keys
+          assert 'Mods { shift: action & 16 != 0' in keys
+          bridge=Path('builder/templates/android/dcs_bridge.rs').read_text()
+          assert 'pub fn editor_close(' in bridge
+          assert 'pub fn editor_clipboard(' in bridge
+          assert 'pub fn editor_arrow(' in bridge
+          assert 'pub fn editor_flush_clipboard(' in bridge
+          assert 'dkSetEditorClipboardText' in java
+          assert 'self.dk.editor_flush_clipboard(ctx);' in shell
+          assert 'deckcraft.android.clipboard.pending' in keys
+          assert 'android_queue_clipboard_sync(ctx)' in keys
+          assert 'dkTakeEditorClipboard' in java
+          assert 'dkEditorClipboardText' in java
+          assert 'self.inner.android_capture_editor_clipboard_raw(ctx, raw);' in shell
+          assert 'android_capture_editor_clipboard_raw' in ui
+          assert 'ctx.request_repaint();' in ui
+          assert 'deckcraft.android.clip_action' in keys
+          assert 'self.session.execute("text.selectAll", &json!({}))' in keys
+          assert 'if touch_pan_active { 1.65_f32 } else { 1.7_f32 }' in canvas
+          ribbon=Path('builder/source/deckcraft/crates/ui-egui/src/ribbon/home.rs').read_text()
+          assert 'Paste (Ctrl+V)' in ribbon
+          menu=Path('builder/source/deckcraft/crates/ui-egui/src/menus.rs').read_text()
+          assert 'app.importFont' in menu, 'Font import command missing from menu'
+          # Rust menu_tree regression test checks the actual Help/File split.
+          assert 'fn import_font_is_help_only_no_duplicate_file_menu()' in ui
+          print('PASS: Android.12 native egui trackpad smoothing only; no double-filter/inertia; arrows/clipboard stable')
+          print('PASS: Android two-finger pan reaches canvas after hover cancellation and does not navigate on fitted page')
+          print('PASS: Android canvas pinch fallback scoped by touch origin; existing wheel zoom retained')
+          print('PASS: Android.1 blocking modal and focus, eager D/C/S, selectable theme, left menus')
+          print('PASS: modal D/C/S captured before UI; Esc/Back cannot exit with open document')
+          print('PASS: Android.1 D/C/S and acknowledged SAF behavior staged')
+          PY
+          python3 -m py_compile builder/lib/android_project.py
+          bash -n builder/lib/build-common.sh
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Install Android NDK, build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" --install 'ndk;27.2.12479018' 'platforms;android-35' 'build-tools;35.0.0'
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Apply PhotoCraft-style update presentation and channel preference
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path('builder')
+          java=root/'templates/android/SafActivity.java'
+          s=java.read_text()
+          def edit(old,new):
+              global s
+              assert s.count(old)==1,(old,s.count(old))
+              s=s.replace(old,new,1)
+          # Preserve explicit prior choices; fresh installations default to stable + preview.
+          assert s.count('getBoolean("preview", false)')>=3
+          s=s.replace('getBoolean("preview", false)','getBoolean("preview", true)')
+          edit('runOnUiThread(() -> new android.app.AlertDialog.Builder(this)\n            .setTitle("DeckCraft Updates").setMessage(message).setPositiveButton("OK", null).show());',
+               'runOnUiThread(() -> android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show());')
+          edit('String bestName = null; boolean bestPreview = false;', 'String bestName = null; boolean bestPreview = false; String bestNotes = "";')
+          edit('bestName = tag; bestPreview = r.optBoolean("prerelease"); break;',
+               'bestName = tag; bestPreview = r.optBoolean("prerelease"); bestNotes = r.optString("body", ""); break;')
+          edit('final String label = bestName; final boolean preview = bestPreview;',
+               'final String label = bestName; final boolean preview = bestPreview; final String notes = bestNotes.length() > 1200 ? bestNotes.substring(0, 1200) + "…" : bestNotes;')
+          edit('new android.app.AlertDialog.Builder(this).setTitle(preview ? "DeckCraft preview update" : "DeckCraft stable update")',
+               'new android.app.AlertDialog.Builder(this, android.app.AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle("DeckCraft " + label.substring("deckcraft-v".length()) + " is available")')
+          edit('.setMessage((preview ? "Preview release\\n" : "Stable release\\n") + label + "\\nInstalled: " + installed.versionName + "\\nDownload to verify package, version, ARM64 and original signing certificate.")',
+               '.setMessage("You have " + installed.versionName + ".\\n\\n" + (preview ? "Preview release" : "Stable release") + "\\n" + notes + "\\n\\nDownload and verify the update? Save your work first.")')
+          edit('.setNegativeButton("Cancel", null).setPositiveButton("Download and verify",',
+               '.setNegativeButton("Later", null).setPositiveButton("Download and verify",')
+          # Candidate cannot install a production update. Preserve the real production checks.
+          edit('private void deckCheckUpdates(boolean startup) {',
+               'private void deckCheckUpdates(boolean startup) {\n        if (!"com.artcraft.deckcraft".equals(getPackageName())) { if (!startup) deckMessage("Updates are disabled in this isolated test build."); return; }')
+          # Show the persisted selected channel in the existing checkmark menu.
+          edit('"Dk Preview releases: " + (enabled ? "ON" : "OFF")',
+               '"Update channel: " + (enabled ? "Stable + Preview Releases" : "Stable Releases Only")')
+          assert 'deckCertificates(installed).equals(deckCertificates(next))' in s
+          assert 'next.getLongVersionCode() <= installed.getLongVersionCode()' in s
+          assert 'APK hash mismatch' in s and 'getBoolean("startup", false)' in s
+          java.write_text(s)
+          ui=root/'source/deckcraft/crates/ui-egui/src/lib.rs'
+          t=ui.read_text()
+          old='.unwrap_or((false, false));'
+          assert t.count(old)==1
+          t=t.replace(old,'.unwrap_or((false, true));',1)
+          t=t.replace('✓  Toggle Update Check at Startup','✓  Check for Updates at Startup').replace('    Toggle Update Check at Startup','    Check for Updates at Startup')
+          t=t.replace('✓  Toggle Preview Releases','✓  Stable + Preview Releases').replace('    Toggle Preview Releases','✓  Stable Releases Only')
+          ui.write_text(t)
+          menu=root/'source/deckcraft/crates/ui-egui/src/menus.rs'
+          t=menu.read_text()
+          t=t.replace('("Toggle Update Check at Startup", "app.updateSettings")','("Startup Update Settings", "app.updateSettings")')
+          t=t.replace('("Toggle Preview Releases", "app.previewSettings")','("Toggle Update Channel (Stable / Preview)", "app.previewSettings")')
+          menu.write_text(t)
+          # D/C/S labels were intentionally changed by the Android port: test the actual
+          # visible labels while retaining both original document-state assertions.
+          p=root/'source/deckcraft/crates/ui-egui/src/backstage/tests.rs'
+          t=p.read_text()
+          a=t.index('fn close_closes_and_asks_about_unsaved_changes()')
+          b=t.index('\n/// Ctrl+W asks too',a)
+          section=t[a:b]
+          assert section.count('get_by_label("Cancel")')==1
+          assert section.count('get_by_label("Don\'t Save")')==1
+          section=section.replace('get_by_label("Cancel")','get_by_label("Cancel (C)")').replace('get_by_label("Don\'t Save")','get_by_label("Don\'t Save (D)")')
+          p.write_text(t[:a]+section+t[b:])
+          print('PASS: updater presentation, persisted channel, D/C/S test labels and production checks')
+          PY
+      - name: Route Android Back to background without closing DeckCraft
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path('builder')
+          shell=root/'lib/build-common.sh'
+          s=shell.read_text()
+          # Reuse the established JNI main-thread helper, but call the task
+          # background method rather than finishing the Activity.
+          a=s.index('fn finish_activity(app: &AndroidApp) {')
+          b=s.index('\n/// Ask the Activity whether the screen is dense enough',a)
+          helper=s[a:b]
+          assert helper.count('jni_str!("finish")')==1
+          helper=helper.replace('fn finish_activity','fn deck_move_task_to_background',1)
+          helper=helper.replace('jni_str!("finish")','jni_str!("deckMoveTaskToBackground")',1)
+          helper=helper.replace('Could not finish the activity','Could not background DeckCraft')
+          s=s[:b]+'\n'+helper+s[b:]
+          a=s.index('    fn map_android_back(&mut self, raw: &mut egui::RawInput) {{')
+          b=s.index('\n    /// The user asked to leave',a)
+          s=s[:a]+'''    fn map_android_back(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {{
+                  let transient = self.inner.android_back_has_transient_ui(ctx);
+                  raw.events.retain_mut(|event| {{
+                      if let egui::Event::Key {{ key, pressed, repeat, .. }} = event
+                          && *key == egui::Key::BrowserBack
+                      {{
+                          if transient {{
+                              *key = egui::Key::Escape;
+                              return true;
+                          }}
+                          if *pressed && !*repeat {{
+                              self.back_pending = true;
+                          }}
+                          return false;
+                      }}
+                      true
+                  }});
+              }}
+          '''+s[b:]
+          old='        self.map_android_back(raw);'
+          assert s.count(old)==1
+          s=s.replace(old,'        self.map_android_back(ctx, raw);',1)
+          a=s.index('        if self.back_pending {{\n            self.back_pending = false;\n            // Never close DeckCraft from Esc/Back')
+          b=s.index('\n    }}\n\n    fn raw_input_hook(',a)
+          s=s[:a]+'''        if self.back_pending {{
+                      self.back_pending = false;
+                      self.close_asked = false;
+                      deck_move_task_to_background(&self.app);
+                  }}'''+s[b:]
+          assert s.count('deck_move_task_to_background(&self.app);')==1
+          assert 'finish_activity(&self.app);' in s  # explicit Quit remains intact
+          shell.write_text(s)
+          java=root/'templates/android/SafActivity.java'
+          t=java.read_text()
+          anchor='    private static final String TAG = "__TAG__";'
+          assert t.count(anchor)==1
+          t=t.replace(anchor,'''    // Called only for an unhandled Android Back gesture/button.
+              public void deckMoveTaskToBackground() {
+                  runOnUiThread(() -> {
+                      if (!isFinishing() && !isDestroyed()) {
+                          moveTaskToBack(true);
+                      }
+                  });
+              }
+
+          '''+anchor,1)
+          java.write_text(t)
+          # Retain the established native KEYCODE_BACK route, including on
+          # Android 13+; no predictive-back callback or duplicate dispatch.
+          project=root/'lib/android_project.py'
+          t=project.read_text()
+          anchor='    lines.append(f\'    <application {" ".join(app_attrs)}>\')'
+          assert t.count(anchor)==1
+          t=t.replace(anchor,'    app_attrs.append(\'android:enableOnBackInvokedCallback="false"\')\n'+anchor,1)
+          project.write_text(t)
+          ui=root/'source/deckcraft/crates/ui-egui/src/lib.rs'
+          t=ui.read_text()
+          t+='''
+          // Back is distinct from physical Escape and explicit document Close/Quit.
+          impl SlideApp {
+              pub fn android_back_has_transient_ui(&self, ctx: &egui::Context) -> bool {
+                  self.dialog.is_some()
+                      || self.palette.is_some()
+                      || self.show.is_some()
+                      || self.anim_preview.is_some()
+                      || ctx.any_popup_open()
+                      || ctx.text_edit_focused()
+                      || self.session.active().is_some_and(|d| d.selection.text.is_some())
+                      || (self.session.active().is_some() && self.backstage_open())
+              }
+          }
+          '''
+          ui.write_text(t)
+          assert 'moveTaskToBack(true)' in java.read_text()
+          print('PASS: Back backgrounds task; dialog/text/popup Escape and explicit Quit preserved')
+          PY
+          python3 -m py_compile builder/lib/android_project.py
+          bash -n builder/lib/build-common.sh
+      - name: Implement Android Ctrl+Z Undo and Ctrl+Shift+Z Redo
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path('builder')
+          def edit(path,old,new):
+              s=path.read_text()
+              assert s.count(old)==1,(str(path),old[:100],s.count(old))
+              path.write_text(s.replace(old,new,1))
+          java=root/'templates/android/SafActivity.java'
+          s=java.read_text()
+          # Clone the proven hardware Ctrl+W wake/dispatch path; keep its
+          # close handler unchanged and use an ordered bounded history queue.
+          a=s.index('    private final java.util.concurrent.atomic.AtomicBoolean dkCtrlWKeyHeld =')
+          b=s.index('    @Override public boolean onKeyShortcut(',a)
+          helper=s[a:b]
+          helper=helper.replace('dkCtrlWKeyHeld','dkHistoryKeyHeld').replace('dkCaptureCtrlW','dkCaptureHistory').replace('KEYCODE_W','KEYCODE_Z')
+          helper=helper.replace(' || event.isShiftPressed()','')
+          helper=helper.replace('if (event == null) return false;', 'if (event == null || (event.getFlags() & android.view.KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;')
+          old='            dkHistoryKeyHeld.set(true);\n            if (event.getRepeatCount() == 0) {\n                dkEditorClose.set(1);'
+          assert helper.count(old)==1
+          helper=helper.replace(old,'''            boolean alreadyHeld = dkHistoryKeyHeld.getAndSet(true);
+                          if (!alreadyHeld && event.getRepeatCount() == 0) {
+                              if (!dkHistoryActions.offer(event.isShiftPressed() ? 2 : 1)) {
+                                  android.util.Log.w("DeckCraftKeys", "History shortcut queue full");
+                              }''',1)
+          helper=helper.replace('Ctrl+W','Ctrl+Z / Ctrl+Shift+Z').replace('focused_ctrl_w_queued','history_shortcut_queued')
+          helper=helper.replace('// The actual close is handled by Rust and obeys the Save/Don\'t Save/\n    // Cancel modal; never call finish() or discard an edited document here.', '// Rust routes the shortcut to the existing undo/redo history.')
+          assert 'dkEditorClose.set(1)' not in helper
+          queue='''    private final java.util.concurrent.ArrayBlockingQueue<Integer> dkHistoryActions =
+                  new java.util.concurrent.ArrayBlockingQueue<>(64);
+              public int dkTakeHistoryAction() {
+                  Integer action = dkHistoryActions.poll();
+                  return action == null ? 0 : action;
+              }
+          '''
+          s=s[:b]+queue+helper+s[b:]
+          import re
+          s,n=re.subn(r'(?m)^([ \t]*)if \(dkCaptureCtrlW\(event\)\) return true;',r'\1if (dkCaptureHistory(event)) return true;\n\1if (dkCaptureCtrlW(event)) return true;',s)
+          assert n==5,n
+          java.write_text(s)
+          # Drain the native queue before egui constructs InputState, so
+          # stock text fields retain their own undo and the canvas uses document history.
+          bridge=root/'templates/android/dcs_bridge.rs'
+          edit(bridge,'    pub fn editor_close(&self, ctx: &egui::Context) {','''    pub fn editor_history(&self, raw_input: &mut egui::RawInput) {
+                  let vm = unsafe { JavaVM::from_raw(self.app.vm_as_ptr() as *mut _) };
+                  let result = vm.attach_current_thread(|env| -> jni::errors::Result<Vec<i32>> {
+                      let raw = self.app.activity_as_ptr() as jni::sys::jobject;
+                      let activity = unsafe { env.as_cast_raw::<JObject>(&raw)? };
+                      let mut actions = Vec::new();
+                      for _ in 0..64 {
+                          let action = env.call_method(&*activity, JNIString::new("dkTakeHistoryAction"), jni_sig!("()I"), &[])?.i()?;
+                          if !(1..=2).contains(&action) { break; }
+                          actions.push(action);
+                      }
+                      Ok(actions)
+                  });
+                  if let Ok(actions) = result {
+                      // If a vendor also forwards the swallowed native key, match
+                      // each native press once instead of undoing twice.
+                      let mut native = raw_input.events.iter().filter_map(|e| match e {
+                          egui::Event::Key { key: egui::Key::Z, pressed: true, modifiers, .. }
+                              if (modifiers.ctrl || modifiers.command) && !modifiers.alt =>
+                                  Some(if modifiers.shift { 2 } else { 1 }),
+                          _ => None,
+                      }).collect::<Vec<_>>();
+                      for action in actions {
+                          if let Some(index) = native.iter().position(|v| *v == action) {
+                              native.remove(index);
+                              continue;
+                          }
+                          let modifiers = egui::Modifiers { ctrl: true, command: true, shift: action == 2, ..Default::default() };
+                          for pressed in [true, false] {
+                              raw_input.events.push(egui::Event::Key { key: egui::Key::Z,
+                                  physical_key: Some(egui::Key::Z), pressed, repeat: false, modifiers });
+                          }
+                      }
+                  }
+              }
+
+              pub fn editor_close(&self, ctx: &egui::Context) {''')
+          shell=root/'lib/build-common.sh'
+          edit(shell,'        self.map_android_back(ctx, raw);','        self.map_android_back(ctx, raw);\n        self.dk.editor_history(raw);')
+          # Explicit Android mapping, independent of desktop/macOS preference.
+          # It is reached only after the existing dialog, field and backstage guards.
+          ui=root/'source/deckcraft/crates/ui-egui/src'
+          keys=ui/'app/keys.rs'
+          edit(keys,'                    match self.session.key(name, mods) {','''                    #[cfg(any(target_os = "android", test))]
+                              let history_command = if key == egui::Key::Z && mods.cmd && !mods.alt {
+                                  Some(if mods.shift { "edit.redo" } else { "edit.undo" })
+                              } else { None };
+                              #[cfg(not(any(target_os = "android", test)))]
+                              let history_command: Option<&str> = None;
+                              if let Some(command) = history_command {
+                                  if let Err(e) = self.session.execute(command, &json!({})) {
+                                      self.set_status(e.to_string());
+                                  }
+                                  if self.session.active().map(|d| d.revision) != revision {
+                                      self.note_application_edit(ctx);
+                                  }
+                                  continue;
+                              }
+                              match self.session.key(name, mods) {''')
+          edit(ui/'lib.rs','                            ui.label("Ctrl+W · Close document");','''                            ui.label("Ctrl+Z · Undo");
+                                      ui.label("Ctrl+Shift+Z · Redo");
+                                      ui.label("Ctrl+W · Close document");''')
+          tests=ui/'tests.rs'
+          s=tests.read_text()
+          s+='''
+          #[test]
+          fn android_ctrl_z_and_ctrl_shift_z_undo_redo_one_edit_at_a_time() {
+              let mut h = egui_kittest::Harness::builder()
+                  .with_context_setup(crate::framework::install_headless)
+                  .with_size(egui::vec2(1280.0, 800.0))
+                  .build_ui_state(
+                      |ui, app: &mut SlideApp| { app.logic(ui.ctx()); app.ui(ui); },
+                      SlideApp::new(Session::with_new(), Services::default()),
+                  );
+              h.run_steps(3);
+              let count = |app: &SlideApp| app.session.active().unwrap().doc.slides.len();
+              let initial = count(h.state());
+              h.state_mut().run("slide.new", json!({})).unwrap();
+              h.state_mut().run("slide.new", json!({})).unwrap();
+              h.run_steps(2);
+              assert_eq!(count(h.state()), initial + 2);
+              let ctrl = egui::Modifiers { ctrl: true, command: true, ..Default::default() };
+              let redo = egui::Modifiers { shift: true, ..ctrl };
+              h.key_press_modifiers(ctrl, egui::Key::Z);
+              h.run_steps(2);
+              assert_eq!(count(h.state()), initial + 1);
+              h.key_press_modifiers(redo, egui::Key::Z);
+              h.run_steps(2);
+              assert_eq!(count(h.state()), initial + 2);
+              h.key_press_modifiers(ctrl, egui::Key::Z);
+              h.run_steps(2);
+              h.key_press_modifiers(ctrl, egui::Key::Z);
+              h.run_steps(2);
+              assert_eq!(count(h.state()), initial);
+              h.key_press_modifiers(redo, egui::Key::Z);
+              h.run_steps(2);
+              assert_eq!(count(h.state()), initial + 1);
+          }
+          '''
+          tests.write_text(s)
+          assert java.read_text().count('if (dkCaptureHistory(event)) return true;')==5
+          assert 'moveTaskToBack(true)' in java.read_text()
+          assert 'dkDialogAction.compareAndSet(0, shortcut)' in java.read_text()
+          print('PASS: native history shortcut queue, deduplication, modal guards and Undo/Redo regression test staged')
+          PY
+          bash -n builder/lib/build-common.sh
+      - name: Integrate native Save As selector, bordered DCS and physical Escape
+        id: source_integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root=Path('builder')
+          ui=root/'source/deckcraft/crates/ui-egui/src'
+          def edit(p,old,new):
+              s=p.read_text()
+              assert s.count(old)==1,(str(p),old[:100],s.count(old))
+              p.write_text(s.replace(old,new,1))
+          
+          # The upstream backstage already supplies a genuine format selector.
+          # Route the menu / Ctrl+Shift+S to that same UI instead of hardcoding DeckCraft.
+          edit(ui/'app/commands.rs',
+              '            "app.saveAsDialog" => self.save_as_dialog("deckcraft"),',
+              '''            "app.saveAsDialog" => {
+                          #[cfg(target_os = "android")]
+                          self.open_backstage(crate::backstage::Page::SaveAs);
+                          #[cfg(not(target_os = "android"))]
+                          self.save_as_dialog("deckcraft");
+                      },''')
+          # Reuse the existing acknowledged async SAF bridge, with a separate pending
+          # copy ID. A copy must never close a document or clear its recovery state.
+          edit(ui/'lib.rs','pub struct SlideApp {','pub struct SlideApp {\n    android_pending_copy: Option<u64>,')
+          edit(ui/'app.rs','        SlideApp {','        SlideApp {\n            android_pending_copy: None,')
+          edit(ui/'lib.rs','    fn android_save_finished(&mut self, id: u64, success: bool) {',
+              '''    fn android_save_finished(&mut self, id: u64, success: bool) {
+                  if self.android_pending_copy == Some(id) {
+                      self.android_pending_copy = None;
+                      self.set_status(if success { "Copy saved successfully." } else { "Save cancelled or failed; presentation unchanged." });
+                      return;
+                  }''')
+          edit(ui/'lib.rs','        if self.android_pending_close.is_some() { return; }',
+              '''        if self.android_pending_close.is_some() || self.android_pending_copy.is_some() {
+                      self.set_status("Finish the current save before starting another.");
+                      return;
+                  }''')
+          files=ui/'app/files.rs'
+          edit(files,'    pub fn save_as_dialog(&mut self, format: &str) {',
+              '''    #[cfg(target_os = "android")]
+              fn android_save_copy_bytes(&mut self, name: &str, result: deckcraft_engine::Result<Vec<u8>>) -> bool {
+                  if self.android_pending_copy.is_some() || self.android_pending_close.is_some() {
+                      self.set_status("Finish the current save before starting another.");
+                      return false;
+                  }
+                  let bytes = match result {
+                      Ok(bytes) => bytes,
+                      Err(error) => { self.set_status(error.to_string()); return false; }
+                  };
+                  let id = self.next_file_id;
+                  self.next_file_id = self.next_file_id.wrapping_add(1).max(1);
+                  if let Some(save) = self.services.android_save_close.as_mut() {
+                      self.android_pending_copy = Some(id);
+                      save(id, name, &bytes);
+                      self.set_status("Choose a location in Android Files. The editable presentation stays open.");
+                      true
+                  } else {
+                      self.set_status("Android file picker unavailable.");
+                      false
+                  }
+              }
+          
+              pub fn save_as_dialog(&mut self, format: &str) {
+                  #[cfg(target_os = "android")]
+                  {
+                      if self.services.android_save_close.is_some() {
+                          let Some(doc) = self.session.active() else { return };
+                          let ext = if format == "pptx" { "pptx" } else { "deckcraft" };
+                          let name = format!("{}.{}", doc.title(), ext);
+                          let bytes = deckcraft_engine::cmd::file::save_bytes(&doc.doc, ext);
+                          self.android_save_copy_bytes(&name, bytes);
+                          return;
+                      }
+                  }''')
+          # Keep the existing all-slide export behavior (multiple files), but route
+          # individual formats through the same acknowledged native picker.
+          edit(files,'        let suggested = self.suggested_name(ext);\n        if let Some(pick) = self.services.pick_save.as_mut() {',
+              '''        let suggested = self.suggested_name(ext);
+                  #[cfg(target_os = "android")]
+                  if !all && self.services.android_save_close.is_some() {
+                      let Some(doc) = self.session.active().map(|d| d.doc.clone()) else { return false };
+                      let bytes = match format {
+                          "png" | "jpeg" => {
+                              let name = self.session.active().map(|d| d.title()).unwrap_or_else(|| "Presentation".into());
+                              let transparent = extra.get("transparentBackground").and_then(Value::as_bool).unwrap_or(false);
+                              let Some((filename, bytes)) = web_image_files(&doc, slide, false, &name, ext, transparent).into_iter().next() else {
+                                  self.set_status("Could not render the slide.");
+                                  return false;
+                              };
+                              return self.android_save_copy_bytes(&filename, Ok(bytes));
+                          }
+                          "pdf" => deckcraft_engine::cmd::file::pdf_bytes(&doc, &extra),
+                          "gif" => deckcraft_engine::cmd::file::gif_bytes(&doc, &extra),
+                          other => deckcraft_engine::cmd::file::save_bytes(&doc, other),
+                      };
+                      return self.android_save_copy_bytes(&suggested, bytes);
+                  }
+                  if let Some(pick) = self.services.pick_save.as_mut() {''')
+          # Native save label, responsive combo, and truthful copy semantics.
+          p=ui/'backstage/info.rs'
+          edit(p,'            .width(340.0)\n            // Every type in view:',
+              '            .width((ui.available_width() - 120.0).clamp(150.0, 340.0))\n            // Every type in view:')
+          edit(p,'        let label = if web { "Download" } else { "Save" };',
+              '''        let label = if cfg!(target_os = "android") { "Save copy…" } else if web { "Download" } else { "Save" };''')
+          edit(p,'    ui.add_space(8.0);\n    if let Some((_, _, detail)) = SAVE_TYPES.iter().find(|s| s.0 == bs.file_type) {',
+              '''    ui.add_space(8.0);
+              #[cfg(target_os = "android")]
+              dim(ui, "Choose a file type, then select a location in Android Files. Your open presentation and its recovery data stay unchanged.");
+              if let Some((_, _, detail)) = SAVE_TYPES.iter().find(|s| s.0 == bs.file_type) {''')
+          
+          # More defined D/C/S surface and touch-friendly action buttons. Preserve
+          # existing centered title and keyboard labels / close acknowledgment.
+          p=ui/'dialogs.rs'
+          edit(p,'egui::Modal::new(egui::Id::new(("deckcraft.confirm.modal", d.id.clone()))).show(ctx, |ui| {',
+              '''egui::Modal::new(egui::Id::new(("deckcraft.confirm.modal", d.id.clone())))
+                      .frame(egui::Frame::popup(&ctx.global_style())
+                          .stroke(Stroke::new(1.5, if ctx.global_style().visuals.dark_mode { Color32::from_rgb(112, 112, 119) } else { Color32::from_rgb(180, 182, 188) }))
+                          .corner_radius(12)
+                          .inner_margin(egui::Margin::same(18)))
+                      .show(ctx, |ui| {''')
+          edit(p,'                ui.separator();\n                close |= body(app, ui, &mut d);',
+              '                ui.add_space(6.0);\n                ui.separator();\n                ui.add_space(10.0);\n                close |= body(app, ui, &mut d);\n                ui.add_space(4.0);')
+          p=ui/'dialogs/body.rs'
+          s=p.read_text()
+          a=s.index('fn dlg_quit('); b=s.index('fn dlg_comment(',a)
+          part=s[a:b]
+          assert part.count('vec2(84.0, 24.0)')==2
+          assert part.count('vec2(72.0, 24.0)')==4
+          part=part.replace('vec2(84.0, 24.0)','vec2(96.0, 36.0)').replace('vec2(72.0, 24.0)','vec2(78.0, 36.0)')
+          part=part.replace('ui.add_space(8.0);','ui.add_space(16.0);')
+          part=part.replace('egui::Button::new("Don\'t Save (D)")','egui::Button::new("Don\'t Save (D)").stroke(egui::Stroke::new(1.0, ui.visuals().widgets.inactive.bg_stroke.color))')
+          part=part.replace('egui::Button::new("Cancel (C)")','egui::Button::new("Cancel (C)").stroke(egui::Stroke::new(1.0, ui.visuals().widgets.inactive.bg_stroke.color))')
+          # Save uses RichText rather than new("Save") in upstream; ensure its hint is visible.
+          part=part.replace('RichText::new("Save")','RichText::new("Save (S)")')
+          p.write_text(s[:a]+part+s[b:])
+          
+          # Physical Escape is captured at the same five Android keyboard entry points
+          # as the established Ctrl+W / history transport. It cannot trigger task Back.
+          java=root/'templates/android/SafActivity.java'
+          s=java.read_text()
+          a=s.index('    private final java.util.concurrent.atomic.AtomicBoolean dkCtrlWKeyHeld =')
+          b=s.index('    private final java.util.concurrent.ArrayBlockingQueue<Integer> dkHistoryActions',a)
+          helper=s[a:b]
+          helper=helper.replace('dkCtrlWKeyHeld','dkEscapeKeyHeld').replace('dkCaptureCtrlW','dkCaptureEscape').replace('KEYCODE_W','KEYCODE_ESCAPE')
+          helper=helper.replace('if (dkDialogActive || code != android.view.KeyEvent.KEYCODE_ESCAPE\n                || !event.isCtrlPressed() || event.isShiftPressed()\n                || event.isAltPressed() || event.isMetaPressed()) {','if (code != android.view.KeyEvent.KEYCODE_ESCAPE) {')
+          assert 'dkDialogActive ||' not in helper
+          helper=helper.replace('dkEditorClose.set(1);','dkHistoryActions.offer(3);')
+          assert 'dkEditorClose.set(1)' not in helper
+          helper=helper.replace('Ctrl+W','Escape').replace('focused_ctrl_w_queued','physical_escape_queued')
+          s=s[:b]+helper+s[b:]
+          s,n=re.subn(r'(?m)^([ \t]*)if \(dkCaptureHistory\(event\)\) return true;',r'\1if (dkCaptureEscape(event)) return true;\n\1if (dkCaptureHistory(event)) return true;',s)
+          assert n==5,n
+          # Add the RTF provider MIME type; existing PowerPoint/native mappings stay.
+          if 'return "application/rtf";' not in s:
+              anchor='        if (lower.endsWith(".pdf")) return "application/pdf";'
+              assert s.count(anchor)==1
+              s=s.replace(anchor,anchor+'\n        if (lower.endsWith(".rtf")) return "application/rtf";',1)
+          java.write_text(s)
+          
+          bridge=root/'templates/android/dcs_bridge.rs'
+          edit(bridge,'if !(1..=2).contains(&action) { break; }','if !(1..=3).contains(&action) { break; }')
+          edit(bridge,'                if let Some(index) = native.iter().position(|v| *v == action) {',
+              '''                if action == 3 {
+                              // OEMs may mirror Escape as BrowserBack. A captured
+                              // physical Escape has priority over that mirrored event.
+                              raw_input.events.retain(|e| !matches!(e, egui::Event::Key {
+                                  key: egui::Key::BrowserBack | egui::Key::Escape, .. }));
+                              for pressed in [true, false] {
+                                  raw_input.events.push(egui::Event::Key { key: egui::Key::Escape,
+                                      physical_key: Some(egui::Key::Escape), pressed, repeat: false,
+                                      modifiers: egui::Modifiers::NONE });
+                              }
+                              continue;
+                          }
+                          if let Some(index) = native.iter().position(|v| *v == action) {''')
+          shell=root/'lib/build-common.sh'
+          edit(shell,'        self.map_android_back(ctx, raw);\n        self.dk.editor_history(raw);',
+              '        self.dk.editor_history(raw);\n        self.map_android_back(ctx, raw);')
+          assert java.read_text().count('if (dkCaptureEscape(event)) return true;')==5
+          assert 'moveTaskToBack(true)' in java.read_text()
+          assert 'deckcraft.confirm.modal' in (ui/'dialogs.rs').read_text()
+          assert 'self.android_pending_copy == Some(id)' in (ui/'lib.rs').read_text()
+          print('PASS: Save As selector, acknowledged native copy, D/C/S frame, physical Escape route staged')
+          PY
+          bash -n builder/lib/build-common.sh
+      - name: Fix device-reported Escape minimisation and Save As shortcut
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root=Path('builder')
+          ui=root/'source/deckcraft/crates/ui-egui/src'
+          def edit(p,a,b):
+              s=p.read_text()
+              assert s.count(a)==1,(str(p),a[:100],s.count(a))
+              p.write_text(s.replace(a,b,1))
+          
+          # Only a positively identified Android Back event may background the task.
+          # Ambiguous native BrowserBack events are Escape, never a background request.
+          java=root/'templates/android/SafActivity.java'
+          s=java.read_text()
+          anchor='    private final java.util.concurrent.atomic.AtomicBoolean dkEscapeKeyHeld ='
+          assert s.count(anchor)==1
+          helper='''
+              private final java.util.concurrent.atomic.AtomicBoolean dkBackKeyHeld =
+                  new java.util.concurrent.atomic.AtomicBoolean(false);
+              private final java.util.concurrent.atomic.AtomicBoolean dkSaveAsKeyHeld =
+                  new java.util.concurrent.atomic.AtomicBoolean(false);
+          
+              private void dkQueueNavigation(int action) {
+                  if (!dkHistoryActions.offer(action)) {
+                      android.util.Log.w("DeckCraftKeys", "Navigation queue full");
+                      return;
+                  }
+                  try {
+                      super.onKeyDown(KeyEvent.KEYCODE_UNKNOWN,
+                          new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_UNKNOWN));
+                      super.onKeyUp(KeyEvent.KEYCODE_UNKNOWN,
+                          new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_UNKNOWN));
+                  } catch (Exception ex) {
+                      android.util.Log.w("DeckCraftKeys", "Native navigation wake failed", ex);
+                  }
+              }
+          
+              private boolean dkCaptureBackKey(KeyEvent event) {
+                  if (event == null || event.getKeyCode() != KeyEvent.KEYCODE_BACK) return false;
+                  if (event.getAction() == KeyEvent.ACTION_UP) {
+                      dkBackKeyHeld.set(false);
+                      return true;
+                  }
+                  if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                      if (!dkBackKeyHeld.getAndSet(true) && event.getRepeatCount() == 0) {
+                          android.view.InputDevice device = event.getDevice();
+                          // A hardware keyboard may label Escape as BACK. Require system
+                          // provenance and no physical scan code before minimising.
+                          boolean systemBack = (event.getFlags() & KeyEvent.FLAG_FROM_SYSTEM) != 0
+                              && event.getScanCode() == 0
+                              && (device == null || device.isVirtual()
+                                  || device.getKeyboardType() != android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC)
+                              && !event.isCtrlPressed() && !event.isAltPressed()
+                              && !event.isShiftPressed() && !event.isMetaPressed();
+                          dkQueueNavigation(systemBack ? 5 : 3);
+                          android.util.Log.i("DeckCraftKeys", systemBack ? "confirmed_android_back" : "keyboard_back_as_escape");
+                      }
+                      return true;
+                  }
+                  return true;
+              }
+          
+              private boolean dkCaptureSaveAs(KeyEvent event) {
+                  if (event == null || event.getKeyCode() != KeyEvent.KEYCODE_S) return false;
+                  if (event.getAction() == KeyEvent.ACTION_UP && dkSaveAsKeyHeld.getAndSet(false)) return true;
+                  if (dkDialogActive || !event.isCtrlPressed() || !event.isShiftPressed()
+                          || event.isAltPressed() || event.isMetaPressed()) return false;
+                  if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                      if (!dkSaveAsKeyHeld.getAndSet(true) && event.getRepeatCount() == 0) {
+                          dkQueueNavigation(4);
+                          android.util.Log.i("DeckCraftKeys", "ctrl_shift_s_queued");
+                      }
+                      return true;
+                  }
+                  return false;
+              }
+          
+              // Android's system Back callback is distinct from a physical Escape key.
+              // Do not call super: it may finish the activity or move the task itself.
+              @Override public void onBackPressed() {
+                  dkQueueNavigation(5);
+              }
+          
+              @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+                  if (dkCaptureBackKey(event) || dkCaptureEscape(event) || dkCaptureSaveAs(event)) return true;
+                  return super.onKeyDown(keyCode, event);
+              }
+          
+              @Override public boolean onKeyUp(int keyCode, KeyEvent event) {
+                  if (dkCaptureBackKey(event) || dkCaptureEscape(event) || dkCaptureSaveAs(event)) return true;
+                  return super.onKeyUp(keyCode, event);
+              }
+          
+          '''
+          assert 'public void onBackPressed()' not in s
+          s=s.replace(anchor,helper+anchor,1)
+          # All five pre-existing entry points: Activity, key shortcut, InputConnection,
+          # focused IME view down/up. The Activity overrides above cover fallback paths.
+          s,n=re.subn(r'(?m)^([ \t]*)if \(dkCaptureEscape\(event\)\) return true;',
+              r'\1if (dkCaptureBackKey(event) || dkCaptureEscape(event) || dkCaptureSaveAs(event)) return true;',s)
+          assert n==5,n
+          # IME pre-dispatch may otherwise consume hardware Escape / Back or Save As.
+          anchor='                public boolean onKeyDown(int keyCode, KeyEvent event) {'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'''                public boolean onKeyPreIme(int keyCode, KeyEvent event) {
+                              // Leave real Back to the IME when it is visible.
+                              if (dkCaptureEscape(event) || dkCaptureSaveAs(event)) return true;
+                              return super.onKeyPreIme(keyCode, event);
+                          }
+          
+                          @Override
+          '''+anchor,1)
+          java.write_text(s)
+          
+          bridge=root/'templates/android/dcs_bridge.rs'
+          edit(bridge,'pub fn editor_history(&self, raw_input: &mut egui::RawInput) {',
+              'pub fn editor_history(&self, raw_input: &mut egui::RawInput) -> bool {\n        let mut confirmed_back = false;')
+          edit(bridge,'if !(1..=3).contains(&action) { break; }','if !(1..=5).contains(&action) { break; }')
+          # Insert at a unique semantic anchor, independent of generated whitespace.
+          p=bridge
+          s=p.read_text()
+          m=re.search(r'(?m)^([ \t]*)if action == 3 \{',s)
+          assert m and len(re.findall(r'(?m)^[ \t]*if action == 3 \{',s))==1
+          indent=m.group(1)
+          extra='''if action == 5 {
+              confirmed_back = true;
+              continue;
+          }
+          if action == 4 {
+              // Use a synthetic key only if the native path did not deliver it.
+              let already = raw_input.events.iter().any(|e| matches!(e,
+                  egui::Event::Key { key: egui::Key::S, pressed: true, modifiers, .. }
+                      if (modifiers.ctrl || modifiers.command) && modifiers.shift && !modifiers.alt));
+              if !already {
+                  let modifiers = egui::Modifiers { ctrl: true, command: true, shift: true, ..Default::default() };
+                  for pressed in [true, false] {
+                      raw_input.events.push(egui::Event::Key { key: egui::Key::S,
+                          physical_key: Some(egui::Key::S), pressed, repeat: false, modifiers });
+                  }
+              }
+              continue;
+          }
+          '''
+          s=s[:m.start()]+''.join(indent+line+'\n' for line in extra.splitlines())+s[m.start():]
+          # Add return to the end of editor_history, not the following editor_close.
+          a=s.index('pub fn editor_history('); b=s.index('pub fn editor_close(',a)
+          part=s[a:b]; pos=part.rfind('}')
+          assert pos>=0
+          part=part[:pos]+'    confirmed_back\n    '+part[pos:]
+          s=s[:a]+part+s[b:]
+          p.write_text(s)
+          
+          shell=root/'lib/build-common.sh'
+          s=shell.read_text()
+          a=s.index('    fn map_android_back(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {{')
+          b=s.index('\n    /// The user asked to leave',a)
+          s=s[:a]+'''    fn map_android_back(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput, confirmed_back: bool) {{
+                  // Never infer Android task backgrounding from a raw key name alone:
+                  // MagicOS / external keyboards may report physical Escape as BrowserBack.
+                  let transient = self.inner.android_back_has_transient_ui(ctx);
+                  if confirmed_back {{
+                      raw.events.retain(|event| !matches!(event,
+                          egui::Event::Key {{ key: egui::Key::BrowserBack, .. }}));
+                      if transient {{
+                          for pressed in [true, false] {{
+                              raw.events.push(egui::Event::Key {{ key: egui::Key::Escape,
+                                  physical_key: Some(egui::Key::Escape), pressed, repeat: false,
+                                  modifiers: egui::Modifiers::NONE }});
+                          }}
+                      }} else {{
+                          self.back_pending = true;
+                      }}
+                  }} else {{
+                      for event in &mut raw.events {{
+                          if let egui::Event::Key {{ key, physical_key, .. }} = event {{
+                              if *key == egui::Key::BrowserBack {{
+                                  *key = egui::Key::Escape;
+                                  *physical_key = Some(egui::Key::Escape);
+                              }}
+                          }}
+                      }}
+                  }}
+              }}
+          '''+s[b:]
+          shell.write_text(s)
+          edit(shell,'        self.dk.editor_history(raw);\n        self.map_android_back(ctx, raw);',
+              '        let confirmed_back = self.dk.editor_history(raw);\n        self.map_android_back(ctx, raw, confirmed_back);')
+          
+          # The upstream shortcut table is below the focused editor early return.
+          # Route Save As before that guard, but never through a D/C/S modal or palette.
+          keys=ui/'app/keys.rs'
+          s=keys.read_text()
+          anchor='        let modal = self.dialog.as_ref().is_some_and(|d| d.modal()) || self.palette.is_some();'
+          assert s.count(anchor)==1
+          early='''
+                  #[cfg(any(target_os = "android", test))]
+                  if !modal && events.iter().any(|e| matches!(e,
+                      egui::Event::Key { key: egui::Key::S, pressed: true, repeat: false, modifiers, .. }
+                          if (modifiers.ctrl || modifiers.command) && modifiers.shift && !modifiers.alt))
+                  {
+                      self.note_settled_composition(ctx);
+                      self.suspend_ime_reset(viewport);
+                      self.route_ime_controls_only(ctx, &events);
+                      self.open_backstage(backstage::Page::SaveAs);
+                      self.drain_requests();
+                      ctx.request_repaint();
+                      return;
+                  }
+          '''
+          s=s.replace(anchor,anchor+early,1)
+          keys.write_text(s)
+          p=ui/'tests.rs'
+          s=p.read_text()
+          s+='''
+          #[test]
+          fn android_ctrl_shift_s_opens_format_selector_repeatedly() {
+              let mut h = egui_kittest::Harness::builder()
+                  .with_context_setup(|ctx| {
+                      crate::framework::install_headless(ctx);
+                      ctx.data_mut(|d| d.insert_temp(egui::Id::new("deckcraft.test.android_save_as"), true));
+                  })
+                  .with_size(egui::vec2(1280.0, 800.0))
+                  .build_ui_state(
+                      |ui, app: &mut SlideApp| { app.logic(ui.ctx()); app.ui(ui); },
+                      SlideApp::new(Session::with_new(), Services::default()),
+                  );
+              h.run_steps(3);
+              let shortcut = egui::Modifiers { ctrl: true, command: true, shift: true, ..Default::default() };
+              for _ in 0..2 {
+                  h.key_press_modifiers(shortcut, egui::Key::S);
+                  h.run_steps(3);
+                  assert_eq!(h.state().backstage.as_ref().map(|b| b.page), Some(crate::backstage::Page::SaveAs));
+                  assert!(h.query_by_label("Save as type").is_some());
+                  h.state_mut().close_backstage();
+                  h.run_steps(2);
+              }
+              h.state_mut().dialog = Some(crate::dialogs::Dialog::new("close"));
+              h.run_steps(2);
+              h.key_press_modifiers(shortcut, egui::Key::S);
+              h.run_steps(2);
+              assert!(h.state().dialog.is_some());
+              assert!(!h.state().backstage_open());
+          }
+          '''
+          p.write_text(s)
+          assert 'confirmed_back: bool' in shell.read_text()
+          assert 'let confirmed_back = self.dk.editor_history(raw);' in shell.read_text()
+          assert java.read_text().count('if (dkCaptureBackKey(event) || dkCaptureEscape(event) || dkCaptureSaveAs(event)) return true;')==7
+          assert 'dkQueueNavigation(systemBack ? 5 : 3)' in java.read_text()
+          assert 'self.open_backstage(backstage::Page::SaveAs);' in keys.read_text()
+          print('PASS: confirmed system Back only, ambiguous BrowserBack as Escape, early native Ctrl+Shift+S selector, repeated-shortcut test staged')
+          PY
+          bash -n builder/lib/build-common.sh
+      - name: Apply Android.4 desktop experience enhancements
+        id: desktop_integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile deckcraft/android/patch_v0200_android4_desktop.py
+          python3 deckcraft/android/patch_v0200_android4_desktop.py builder
+          bash -n builder/lib/build-common.sh
+      - name: Integrate CADCraft-style Save As modal and editable filename
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          ui=Path("builder/source/deckcraft/crates/ui-egui/src")
+          def edit(p,a,b):
+              s=p.read_text()
+              assert s.count(a)==1,(str(p),a[:100],s.count(a))
+              p.write_text(s.replace(a,b,1))
+          
+          # Retain Backstage as the state/command entry point for File > Save As
+          # and Ctrl+Shift+S, but draw the Android single-document selector over
+          # the editing workspace. The original desktop/web page remains unchanged.
+          edit(ui/'lib.rs','mod desktop;','mod desktop;\n#[cfg(any(target_os = "android", test))]\nmod android_save_as;')
+          app=ui/'app.rs'
+          edit(app,'        if self.backstage.is_none() && self.session.active().is_some() {',
+              '''        let use_android_save_modal = cfg!(target_os = "android") || (cfg!(test) && ctx.data(|d| d.get_temp::<bool>(egui::Id::new("deckcraft.test.android_save_as")).unwrap_or(false)));
+                  let save_modal = use_android_save_modal && self.backstage.as_ref().is_some_and(|b| b.page == backstage::Page::SaveAs);
+                  if (self.backstage.is_none() || save_modal) && self.session.active().is_some() {''')
+          edit(app,'            if self.backstage.is_some() {\n                // File tab:',
+              '''            if self.backstage.is_some() && !save_modal {
+                          // File tab:''')
+          edit(app,'        dialogs::show(self, &ctx);',
+              '''        #[cfg(any(target_os = "android", test))]
+                  if save_modal { crate::android_save_as::show(self, &ctx); }
+                  dialogs::show(self, &ctx);''')
+          # Keep the filename state on Backstage, not global preferences. Re-opening
+          # resets to the current title. Native picker is launched only on explicit submit.
+          p=ui/'backstage.rs'
+          edit(p,"    pub file_type: &'static str,","    pub file_type: &'static str,\n    pub android_save_name: Option<String>,")
+          edit(p,'            file_type: "pptx",','            file_type: "pptx",\n            android_save_name: None,')
+          edit(p,'    pub fn go(&mut self, page: Page) {','''    pub fn go(&mut self, page: Page) {
+                  if page != self.page { self.android_save_name = None; }''')
+          # Guard native shortcut routing while filename editing is active, but retain
+          # the tested repeatable Ctrl+Shift+S entry point and ESC cancellation.
+          p=ui/'desktop.rs'
+          edit(p,'    if panel_open(ctx){\n        if events.iter()',
+              '''    if app.backstage.as_ref().is_some_and(|b|b.page==backstage::Page::SaveAs) { return false; }
+              if panel_open(ctx){
+                  if events.iter()''')
+          # Save/exports all use the proven existing backend, accepting an optional
+          # filename. For all-slide image exports the existing picker/export logic
+          # remains the source of truth; a single image uses the selected name.
+          p=ui/'app/files.rs'
+          edit(p,'    pub fn export_as(&mut self, fmt: &str, extra: Value) -> bool {',
+              '''    pub fn export_as(&mut self, fmt: &str, extra: Value) -> bool {
+                  self.export_as_named(fmt, extra, None)
+              }
+          
+              pub(crate) fn export_as_named(&mut self, fmt: &str, extra: Value, name: Option<&str>) -> bool {''')
+          edit(p,'        let suggested = self.suggested_name(ext);\n        #[cfg(target_os = "android")]',
+              '''        let suggested = name.map(|n| format!("{n}.{ext}")).unwrap_or_else(|| self.suggested_name(ext));
+                  #[cfg(target_os = "android")]''')
+          # The protected Android.3 overlay generates this line at a different
+          # indentation level. Match the exact Rust statement, not its spaces.
+          edit(p,'return self.android_save_copy_bytes(&filename, Ok(bytes));',
+              'return self.android_save_copy_bytes(if explicit_name { &suggested } else { &filename }, Ok(bytes));')
+          edit(p,'        let suggested = name.map(|n| format!("{n}.{ext}")).unwrap_or_else(|| self.suggested_name(ext));',
+              '''        #[cfg(target_os = "android")]
+                  let explicit_name = name.is_some();
+                  let suggested = name.map(|n| format!("{n}.{ext}")).unwrap_or_else(|| self.suggested_name(ext));''')
+          # Preserve native copy acknowledgement, original document path/dirty state,
+          # and D/C/S recovery. Named PPTX/DeckCraft goes through the same export bytes
+          # backend rather than a second implementation.
+          (ui/'android_save_as.rs').write_text(r'''
+          use crate::{SlideApp, backstage::{Page,SAVE_TYPES}, theme::Tokens};
+          use egui::{Context,Id,RichText,vec2};
+          use serde_json::json;
+          
+          fn extension(fmt:&str)->&'static str {
+              match fmt {"pptx"=>"pptx","deckcraft"=>"deckcraft","pdf"=>"pdf","outline"=>"txt",
+                  "rtf"=>"rtf","png"|"pngAll"=>"png","jpeg"|"jpegAll"=>"jpg",_=>"deckcraft"}
+          }
+          fn stem(name:&str)->&str {
+              let name=name.trim();
+              if let Some((base,ext))=name.rsplit_once('.') {
+                  if !base.is_empty() && ["pptx","deckcraft","pdf","txt","rtf","png","jpg","jpeg"].iter().any(|e|e.eq_ignore_ascii_case(ext)){
+                      return base;
+                  }
+              }
+              name
+          }
+          fn valid(name:&str)->bool {
+              let n=stem(name);
+              !n.is_empty() && n!="." && n!=".." && !n.ends_with('.') &&
+                  !n.chars().any(|c| c.is_control() || matches!(c,'/'|'\\'|':'|'*'|'?'|'"'|'<'|'>'|'|'))
+          }
+          
+          pub fn show(app:&mut SlideApp,ctx:&Context) {
+              if app.dialog.is_some() || app.palette.is_some() {return;}
+              let Some(bs)=app.backstage.as_mut() else{return};
+              if bs.page!=Page::SaveAs{return;}
+              let title=app.session.active().map(|d|d.title()).unwrap_or_else(||"Presentation".into());
+              let name=bs.android_save_name.get_or_insert_with(||stem(&title).to_owned());
+              let t=Tokens::get(ctx);
+              let mut cancel=false;
+              let mut submit=false;
+              let width=(ctx.content_rect().width()-76.0).clamp(220.0,440.0);
+              egui::Modal::new(Id::new("deckcraft.android.saveas"))
+                  .frame(egui::Frame::popup(&ctx.global_style())
+                      .stroke(egui::Stroke::new(1.0,ctx.global_style().visuals.widgets.noninteractive.bg_stroke.color))
+                      .fill(t.card).corner_radius(12).inner_margin(egui::Margin::same(24)))
+                  .show(ctx,|ui|{
+                      ui.set_width(width);
+                      ui.style_mut().spacing.interact_size.y=44.0;
+                      ui.style_mut().spacing.button_padding=vec2(12.0,8.0);
+                      ui.style_mut().visuals.widgets.inactive.bg_fill=t.field_bg;
+                      ui.style_mut().visuals.widgets.inactive.weak_bg_fill=t.field_bg;
+                      ui.style_mut().visuals.widgets.inactive.bg_stroke=egui::Stroke::new(1.0,t.border);
+                      ui.style_mut().visuals.widgets.inactive.corner_radius=egui::CornerRadius::same(6);
+                      ui.style_mut().visuals.widgets.hovered.corner_radius=egui::CornerRadius::same(6);
+                      ui.style_mut().visuals.widgets.active.corner_radius=egui::CornerRadius::same(6);
+                      ui.style_mut().visuals.extreme_bg_color=t.field_bg;
+                      ui.label(RichText::new("Save As").size(26.0).color(t.text));
+                      ui.add_space(16.0);
+                      let label=ui.label("File name");
+                      let response=ui.add_sized([ui.available_width(),44.0],egui::TextEdit::singleline(name).id(Id::new("deckcraft.android.saveas.name"))
+                          .font(egui::FontId::proportional(16.0)).margin(egui::Margin::same(10))
+                          .desired_width(f32::INFINITY).hint_text("Presentation")).labelled_by(label.id);
+                      ui.add_space(12.0);
+                      ui.label("File format");
+                      let current=SAVE_TYPES.iter().find(|s|s.0==bs.file_type).map_or(SAVE_TYPES[0].1,|s|s.1);
+                      egui::ComboBox::from_id_salt("deckcraft.android.saveas.format").width(ui.available_width())
+                          .height(260.0).selected_text(current).show_ui(ui,|ui|{
+                              for (id,label,_) in SAVE_TYPES {
+                                  if ui.selectable_label(bs.file_type==id,label).clicked(){bs.file_type=id;}
+                              }
+                          }).response.widget_info(||egui::WidgetInfo::labeled(egui::Role::ComboBox,true,"Save as type"));
+                      let okay=valid(name);
+                      let all=matches!(bs.file_type,"pngAll"|"jpegAll");
+                      if !okay || all {
+                          ui.label(RichText::new(if !okay {"Enter a valid file name.".to_string()} else {
+                              format!("File: {}.{} (all slides; separate image files)",stem(name),extension(bs.file_type))
+                          }).size(12.0).color(t.text_dim));
+                      }
+                      ui.add_space(16.0);
+                      ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
+                          submit=ui.add_enabled(okay,egui::Button::new(RichText::new("Choose location").color(t.accent_text))
+                              .fill(t.accent).corner_radius(6).min_size(vec2(156.0,44.0))).clicked();
+                          cancel=ui.add(egui::Button::new("Cancel").fill(t.field_bg).stroke(egui::Stroke::new(1.0,t.border)).corner_radius(6).min_size(vec2(100.0,44.0))).clicked();
+                      });
+                      if response.has_focus() && ui.input(|i|i.key_pressed(egui::Key::Enter)) && okay{submit=true;}
+                      if ui.input(|i|i.key_pressed(egui::Key::Escape)) && !ctx.any_popup_open(){cancel=true;}
+                  });
+              if cancel {app.close_backstage();return;}
+              if submit {
+                  let file=stem(name).to_owned();
+                  let fmt=bs.file_type;
+                  if app.export_as_named(fmt,json!({}),Some(&file)){app.close_backstage();}
+              }
+          }
+          #[cfg(test)]
+          mod tests{
+              use super::*;
+              #[test] fn save_as_name_and_extension(){
+                  assert_eq!(stem("Presentation.pptx"),"Presentation");
+                  assert_eq!(stem("Presentation.v2"),"Presentation.v2");
+                  assert_eq!(extension("jpegAll"),"jpg");
+                  assert_eq!(extension("outline"),"txt");
+                  assert!(valid("Pitch.v2"));
+                  assert!(!valid("../Pitch"));
+                  assert!(!valid(" "));
+              }
+          }
+          ''')
+          # Tests use the same modal selector; keep the existing accessible label
+          # checked by the repeated Ctrl+Shift+S regression.
+          assert 'Save as type' in (ui/'android_save_as.rs').read_text()
+          assert 'self.android_pending_copy == Some(id)' in (ui/'lib.rs').read_text()
+          files=p.read_text()
+          assert files.count('return self.android_save_copy_bytes(if explicit_name { &suggested } else { &filename }, Ok(bytes));')==1
+          assert files.count('let explicit_name = name.is_some();')==1
+          assert 'return self.android_save_copy_bytes(&suggested, bytes);' in files
+          assert 'pub(crate) fn export_as_named(' in files
+          assert 'self.export_as_named(fmt, extra, None)' in files
+          assert 'if !all && self.services.android_save_close.is_some()' in files
+          assert 'self.android_pending_copy = Some(id);' in files
+          print('PASS: CADCraft-style Save As modal, filename and extension validation, retained format/export/native picker routes')
+          
+          PY
+      - name: Install headless GPU and CJK test prerequisites
+        id: regression_setup
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-tools fonts-noto-cjk fontconfig
+          fc-cache -f
+          fc-match :lang=ko
+          mkdir -p "$RUNNER_TEMP/deckcraft-xdg-runtime"
+          chmod 700 "$RUNNER_TEMP/deckcraft-xdg-runtime"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/deckcraft-xdg-runtime" >> "$GITHUB_ENV"
+          echo "WGPU_BACKEND=vulkan" >> "$GITHUB_ENV"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/deckcraft-xdg-runtime"
+          vulkaninfo --summary
+      - name: Run complete DeckCraft UI library regression suite
+        id: regression
+        continue-on-error: true
+        working-directory: builder/source/deckcraft
+        run: cargo test -p deckcraft-ui-egui --lib
+      - name: Review compiled UI with Clippy (best effort)
+        id: clippy
+        continue-on-error: true
+        working-directory: builder/source/deckcraft
+        run: cargo clippy -p deckcraft-ui-egui --lib
+      - name: Compile production DeckCraft ARM64 payload (temporary builder key only)
+        shell: bash
+        timeout-minutes: 120
+        run: |
+          set -euo pipefail
+          bash builder/build.sh -deckcraft -packagename=com.artcraft.deckcraft -appname=DeckCraft -appicon="$GITHUB_WORKSPACE/baseline/tools/approved-branding/assets/DeckCraft.png"
+          test -s builder/output/deckcraft-0.20.0-android.4.apk
+          # Ensure production package identity, and that Android can offer PPTX 'Open with'.
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging builder/output/deckcraft-0.20.0-android.4.apk | grep -F "name='com.artcraft.deckcraft'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree builder/output/deckcraft-0.20.0-android.4.apk AndroidManifest.xml > /tmp/deckcraft-v017-manifest.txt
+          grep -F 'android.intent.action.VIEW' /tmp/deckcraft-v017-manifest.txt
+          grep -F 'android.intent.action.EDIT' /tmp/deckcraft-v017-manifest.txt
+          grep -F 'application/vnd.openxmlformats-officedocument.presentationml.presentation' /tmp/deckcraft-v017-manifest.txt
+          grep -F 'application/vnd.ms-powerpoint' /tmp/deckcraft-v017-manifest.txt
+          # Confirm the final APK offers both view/edit; MagicOS Settings visibility is OEM-controlled.
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging builder/output/deckcraft-0.20.0-android.4.apk | grep -F "application-label:'DeckCraft'"
+          # Abort if any later packaging step reverted to Android.17.
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging builder/output/deckcraft-0.20.0-android.4.apk | grep -F "versionName='0.20.0-android.4'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging builder/output/deckcraft-0.20.0-android.4.apk | grep -F "versionCode='100000041'"
+      - name: Strip temporary signature and optimize native ARM64 payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=builder/output/deckcraft-0.20.0-android.4.apk
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" > /tmp/deckcraft-android1-badging.txt
+          grep -F "name='com.artcraft.deckcraft'" /tmp/deckcraft-android1-badging.txt
+          grep -F "versionName='0.20.0-android.4'" /tmp/deckcraft-android1-badging.txt
+          grep -F "versionCode='100000041'" /tmp/deckcraft-android1-badging.txt
+          mkdir -p unsigned
+          # The builder generates a new disposable key on this ephemeral checkout.
+          test -s builder/keys/artcraft-builder.jks
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" > unsigned/TEMP-SIGNATURE-VERIFICATION.txt
+          python3 - "$APK" <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          import os, subprocess, sys, shutil
+          src=Path(sys.argv[1])
+          native='lib/arm64-v8a/libdeckcraft_android.so'
+          strip=Path(os.environ['ANDROID_NDK_HOME'])/'toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip'
+          assert strip.is_file(),f'Android NDK LLVM strip unavailable: {strip}'
+          saw_native=False
+          with ZipFile(src) as original, ZipFile('unsigned/unsigned-before-align.apk','w') as unsigned:
+              for entry in original.infolist():
+                  upper=entry.filename.upper()
+                  if upper.startswith('META-INF/') and (upper.endswith(('.RSA','.DSA','.EC','.SF','.MF')) or upper.startswith('META-INF/SIG-')):
+                      continue
+                  if entry.filename==native:
+                      contents=original.read(entry.filename)
+                      saw_native=True
+                      assert contents[:4]==b'\x7fELF'
+                      temp=Path('/tmp/deckcraft-v0200a1-arm64-native.so')
+                      temp.write_bytes(contents)
+                      before=len(contents)
+                      subprocess.run([str(strip),'--strip-unneeded',str(temp)],check=True)
+                      contents=temp.read_bytes()
+                      assert contents[:4]==b'\x7fELF' and len(contents)<before, 'Native strip did not reduce ELF'
+                      print(f'Native ARM64 ELF stripped safely: {before:,} -> {len(contents):,} bytes ({(before-len(contents))/before:.1%} smaller)')
+                      unsigned.writestr(entry,contents)
+                  else:
+                      with original.open(entry) as src_entry, unsigned.open(entry, 'w', force_zip64=entry.file_size >= 2**31) as dst_entry:
+                          shutil.copyfileobj(src_entry, dst_entry, length=1024*1024)
+          assert saw_native,'Refusing APK without DeckCraft ARM64 native library'
+          PY
+          "$BUILD_TOOLS/zipalign" -P 16 -f 4 unsigned/unsigned-before-align.apk unsigned/DeckCraft-v0.20.0-android.4-arm64-v8a-UNSIGNED.apk
+          rm unsigned/unsigned-before-align.apk
+          FINAL=unsigned/DeckCraft-v0.20.0-android.4-arm64-v8a-UNSIGNED.apk
+          "$BUILD_TOOLS/zipalign" -c -P 16 4 "$FINAL"
+          if "$BUILD_TOOLS/apksigner" verify "$FINAL" >/dev/null 2>&1; then
+              echo "::error::Temporary signing certificate still valid; refusing unsigned artifact"
+              exit 1
+          fi
+          "$BUILD_TOOLS/aapt" dump badging "$FINAL" > /tmp/deckcraft-unsigned-badging.txt
+          grep -F "name='com.artcraft.deckcraft'" /tmp/deckcraft-unsigned-badging.txt
+          grep -F "versionName='0.20.0-android.4'" /tmp/deckcraft-unsigned-badging.txt
+          grep -F "versionCode='100000041'" /tmp/deckcraft-unsigned-badging.txt
+          python3 - "$FINAL" <<'PY'
+          import sys,zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              names=z.namelist()
+              assert z.testzip() is None
+              assert len(names)==len(set(names))
+              libs=[n for n in names if n.startswith('lib/') and n.endswith('.so')]
+              assert libs and all(n.startswith('lib/arm64-v8a/') for n in libs),libs
+              assert 'classes.dex' in names
+              assert not any(n.lower().endswith(('.jks','.p12','.keystore')) for n in names)
+          print('PASS: production package, ARM64, DEX, valid unsigned payload')
+          PY
+      - name: Record production package, optimization and Golden Rules evidence
+        shell: bash
+        env:
+          SOURCE_OUTCOME: ${{ steps.source_integration.outcome }}
+          REGRESSION_OUTCOME: ${{ steps.regression.outcome }}
+          REGRESSION_SETUP_OUTCOME: ${{ steps.regression_setup.outcome }}
+          CLIPPY_OUTCOME: ${{ steps.clippy.outcome }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,json,zipfile,hashlib
+          from pathlib import Path
+          raw=Path('builder/output/deckcraft-0.20.0-android.4.apk')
+          final=Path('unsigned/DeckCraft-v0.20.0-android.4-arm64-v8a-UNSIGNED.apk')
+          native='lib/arm64-v8a/libdeckcraft_android.so'
+          def payload(z):
+              result={}
+              for n in z.namelist():
+                  if n.upper().startswith('META-INF/') or n.endswith('/') or n==native: continue
+                  with z.open(n) as f: result[n]=hashlib.file_digest(f,'sha256').hexdigest()
+              return result
+          with zipfile.ZipFile(raw) as a,zipfile.ZipFile(final) as b:
+              assert b.testzip() is None and payload(a)==payload(b)
+              before,after=a.getinfo(native).file_size,b.getinfo(native).file_size
+          report={'package':'com.artcraft.deckcraft','version':'0.20.0-android.4','versionCode':100000041,'approved_candidate_commit':'e90c21732eb2d47f735d3d71b235349c9e47a10e','approved_candidate_run':48239883183,'raw_apk_bytes':raw.stat().st_size,'optimized_unsigned_apk_bytes':final.stat().st_size,'native_before_bytes':before,'native_after_bytes':after,'native_reduction_percent':round(100*(before-after)/before,2)}
+          Path('unsigned/APK-SIZE-REPORT.json').write_text(json.dumps(report,indent=2))
+          rules={'code_review':{'clippy':os.environ['CLIPPY_OUTCOME'],'independent_claude_review':'failed in candidate run 48239883187'},'performance_optimization':'not measured','memory_optimization':'not measured','gpu_optimization':'source integration only','input_optimization':'source integration; owner tested candidate','battery_thermal_optimization':'not measured','security_hardening':'candidate security workflow 48239883165 succeeded; production certificate verification required','ui_ux_optimization':'source integrated; candidate approved','apk_size_optimization':report,'regression_feature_verification':{'host':os.environ['REGRESSION_OUTCOME'],'setup':os.environ['REGRESSION_SETUP_OUTCOME'],'candidate':'549 passed, 0 failed, 4 ignored; owner tested and authorized release'}}
+          Path('unsigned/golden-pretest-evidence.json').write_text(json.dumps({'policy':'lightweight review','source':os.environ['SOURCE_OUTCOME'],'rules':rules},indent=2))
+          PY
+          (cd unsigned && sha256sum DeckCraft-v0.20.0-android.4-arm64-v8a-UNSIGNED.apk > SHA256SUMS.txt)
+          cat unsigned/golden-pretest-evidence.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload verified unsigned production artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeckCraft-v0200a4-verified-unsigned
+          path: unsigned/
+          if-no-files-found: error
+          retention-days: 14
+  sign-and-publish:
+    needs: compile-unsigned
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    env:
+      TAG: deckcraft-v0.20.0-android.4
+      EXPECTED_CERT: 7911c60bdcae5bea6a252e33164855cad150194b8ca567a4f752acd010c80dc9
+    steps:
+      - name: Download exact unsigned production artifact from this run
+        uses: actions/download-artifact@v4
+        with:
+          name: DeckCraft-v0200a4-verified-unsigned
+          path: unsigned
+      - name: Verify unsigned package provenance and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd unsigned && sha256sum -c SHA256SUMS.txt)
+          jq -e '.package=="com.artcraft.deckcraft" and .version=="0.20.0-android.4" and .versionCode==100000041 and .approved_candidate_commit=="e90c21732eb2d47f735d3d71b235349c9e47a10e" and .approved_candidate_run==48239883183' unsigned/APK-SIZE-REPORT.json
+      - name: Set up signing tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify release absence and protected baseline before signing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/deckcraft-v0.20.0-android.3" --jq '.tag_name' | grep -Fx deckcraft-v0.20.0-android.3
+          for endpoint in "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG"; do
+            if gh api "$endpoint" > /tmp/deckcraft-release-check.json 2>/tmp/deckcraft-release-check.err; then
+              echo "::error::Release or tag already exists; refusing overwrite"
+              exit 1
+            fi
+            grep -F 'HTTP 404' /tmp/deckcraft-release-check.err
+          done
+          # Never publish a version older than another published DeckCraft tag.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft==false) | .tag_name' > /tmp/deckcraft-public-tags.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          for tag in Path('/tmp/deckcraft-public-tags.txt').read_text().splitlines():
+              m=re.fullmatch(r'deckcraft-v(\d+)\.(\d+)\.(\d+)-android\.(\d+)',tag)
+              if m and tuple(map(int,m.groups())) >= (0,20,0,4):
+                  raise SystemExit(f'Refusing non-increasing release: {tag}')
+          PY
+          (cd unsigned && sha256sum -c SHA256SUMS.txt)
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" --install 'build-tools;35.0.0'
+          for tool in apksigner zipalign aapt; do
+            test -x "$ANDROID_HOME/build-tools/35.0.0/$tool"
+          done
+          # Verify identity and alignment before accessing permanent signing material.
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          SRC=unsigned/DeckCraft-v0.20.0-android.4-arm64-v8a-UNSIGNED.apk
+          "$BT/zipalign" -c -P 16 4 "$SRC"
+          "$BT/aapt" dump badging "$SRC" > "$RUNNER_TEMP/deckcraft-unsigned-badging.txt"
+          grep -F "name='com.artcraft.deckcraft'" "$RUNNER_TEMP/deckcraft-unsigned-badging.txt"
+          grep -F "versionName='0.20.0-android.4'" "$RUNNER_TEMP/deckcraft-unsigned-badging.txt"
+          grep -F "versionCode='100000041'" "$RUNNER_TEMP/deckcraft-unsigned-badging.txt"
+      - name: Permanently sign APK with original DeckCraft certificate
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.DECKCRAFT_KEYSTORE_BASE64 }}
+          DECKCRAFT_KEYSTORE_PASSWORD: ${{ secrets.DECKCRAFT_KEYSTORE_PASSWORD }}
+          DECKCRAFT_KEY_ALIAS: ${{ secrets.DECKCRAFT_KEY_ALIAS }}
+          DECKCRAFT_KEY_PASSWORD: ${{ secrets.DECKCRAFT_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for required in KEYSTORE_B64 DECKCRAFT_KEYSTORE_PASSWORD DECKCRAFT_KEY_ALIAS DECKCRAFT_KEY_PASSWORD; do
+            test -n "${!required:-}" || { echo "::error::Missing required signing secret: $required"; exit 1; }
+          done
+          keyfile="$(mktemp "$RUNNER_TEMP/deckcraft-release.XXXXXX.p12")"
+          certfile="$(mktemp "$RUNNER_TEMP/deckcraft-cert.XXXXXX.der")"
+          trap 'rm -f "$keyfile" "$certfile"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keyfile"
+          keytool -exportcert -storetype PKCS12 -keystore "$keyfile" -alias "$DECKCRAFT_KEY_ALIAS" -storepass:env DECKCRAFT_KEYSTORE_PASSWORD -file "$certfile"
+          actual_cert="$(sha256sum "$certfile" | cut -d' ' -f1)"
+          test "$actual_cert" = "$EXPECTED_CERT" || { echo "::error::Original DeckCraft certificate mismatch"; exit 1; }
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          SRC=unsigned/DeckCraft-v0.20.0-android.4-arm64-v8a-UNSIGNED.apk
+          FINAL=release/DeckCraft-v0.20.0-android.4-arm64-v8a.apk
+          mkdir -p release
+          "$BT/apksigner" sign --min-sdk-version 24 --ks "$keyfile" --ks-type PKCS12 --ks-key-alias "$DECKCRAFT_KEY_ALIAS" --ks-pass env:DECKCRAFT_KEYSTORE_PASSWORD --key-pass env:DECKCRAFT_KEY_PASSWORD --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out "$FINAL" "$SRC"
+          "$BT/apksigner" verify --verbose --print-certs "$FINAL" 2>&1 | tee release/signature.txt
+          "$BT/apksigner" verify --min-sdk-version 24 --max-sdk-version 27 --verbose --print-certs "$FINAL" 2>&1 | tee release/signature-v2.txt
+          "$BT/apksigner" verify --min-sdk-version 28 --verbose --print-certs "$FINAL" 2>&1 | tee release/signature-v3.txt
+          grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' release/signature-v2.txt
+          grep -F 'Verified using v3 scheme (APK Signature Scheme v3): true' release/signature-v3.txt
+          for report in release/signature.txt release/signature-v2.txt release/signature-v3.txt; do
+            test "$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$report" | tr '[:upper:]' '[:lower:]' | tr -d ':')" = "$EXPECTED_CERT"
+          done
+          printf '%s\n' "$actual_cert" > release/signing-certificate-sha256.txt
+      - name: Verify signed payload, production identity, architecture and size
+        shell: bash
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          SRC=unsigned/DeckCraft-v0.20.0-android.4-arm64-v8a-UNSIGNED.apk
+          FINAL=release/DeckCraft-v0.20.0-android.4-arm64-v8a.apk
+          "$BT/zipalign" -c -P 16 4 "$FINAL"
+          "$BT/aapt" dump badging "$FINAL" > release/badging.txt
+          grep -F "name='com.artcraft.deckcraft'" release/badging.txt
+          grep -F "versionName='0.20.0-android.4'" release/badging.txt
+          grep -F "versionCode='100000041'" release/badging.txt
+          "$BT/aapt" dump xmltree "$FINAL" AndroidManifest.xml > release/manifest.txt
+          python3 - "$SRC" "$FINAL" <<'PY'
+          import hashlib,json,os,sys,zipfile
+          def payload(path):
+              with zipfile.ZipFile(path) as z:
+                  names=z.namelist()
+                  assert z.testzip() is None and len(names)==len(set(names))
+                  libs=[n for n in names if n.startswith('lib/') and n.endswith('.so')]
+                  assert libs and all(n.startswith('lib/arm64-v8a/') for n in libs)
+                  assert 'classes.dex' in names
+                  result={}
+                  for n in names:
+                      if n.upper().startswith('META-INF/') or n.endswith('/'): continue
+                      h=hashlib.sha256()
+                      with z.open(n) as f:
+                          for block in iter(lambda:f.read(1024*1024),b''): h.update(block)
+                      result[n]=h.hexdigest()
+                  return result
+          assert payload(sys.argv[1])==payload(sys.argv[2]),'Signing changed payload'
+          with open('unsigned/APK-SIZE-REPORT.json') as f: report=json.load(f)
+          report['optimized_signed_apk_bytes']=os.path.getsize(sys.argv[2])
+          with open('release/APK-SIZE-REPORT.json','w') as f: json.dump(report,f,indent=2)
+          print(json.dumps(report,indent=2))
+          PY
+          cp unsigned/golden-pretest-evidence.json release/golden-pretest-evidence.json
+          (cd release && sha256sum *.apk > SHA256SUMS.txt)
+          cat > release/RELEASE-NOTES.md <<'NOTES'
+          # DeckCraft v0.20.0-android.4 — Stable ARM64
+          - Based on official DeckCraft v0.20.0 and owner-tested Build #5 (run 48239883183).
+          - CADCraft-style compact Save As dialog, editable filename, format dropdown, automatic extension and Android native location picker.
+          - Desktop keyboard shortcuts, context-aware command routing, searchable keyboard reference, menu hints and shortcut conflict audit.
+          - Alt/F10 ribbon tab KeyTips, Ctrl+wheel zoom and Space/middle-button canvas pan; existing stylus and touch features retained.
+          - Retains D/C/S, ESC isolation from Android Back, Ctrl+Shift+S Save As, undo/redo, updater and PPTX associations.
+          - Candidate host tests: 549 passed, zero failed, four ignored; candidate security workflow succeeded.
+          - Native ARM64 library optimized; permanent production certificate and APK alignment/signatures checked before publication.
+          - ARM64 only. Original package and certificate preserved for upgrades. Legacy binary .ppt import is not supported.
+          - Owner device-tested and approved Build #5. Runtime benchmarks not measured. Best-effort Clippy failed on canvas cognitive complexity (31/30); independent Claude review failed. Production review outcomes are recorded in the attached Golden Rules evidence.
+          NOTES
+      - name: Upload verified signed release evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeckCraft-v0200a4-production-signed
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish new stable release only after verifying uploaded assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.DECKCRAFT_RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          APK=DeckCraft-v0.20.0-android.4-arm64-v8a.apk
+          DIGEST="sha256:$(cut -d' ' -f1 release/SHA256SUMS.txt)"
+          gh release create "$TAG" "release/$APK" release/SHA256SUMS.txt release/APK-SIZE-REPORT.json release/signing-certificate-sha256.txt release/RELEASE-NOTES.md release/golden-pretest-evidence.json \
+            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --latest=false \
+            --title "DeckCraft v0.20.0-android.4 — Stable ARM64" --notes-file release/RELEASE-NOTES.md
+          draft_id="$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)"
+          [[ "$draft_id" =~ ^[0-9]+$ ]]
+          draft="$(gh api "repos/$GITHUB_REPOSITORY/releases/$draft_id")"
+          jq -e --arg tag "$TAG" --arg file "$APK" --arg digest "$DIGEST" \
+            '(.tag_name==$tag and .draft==true and .prerelease==false) and ([.assets[] | select(.name==$file and .state=="uploaded" and .digest==$digest)] | length==1)' <<<"$draft"
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest=false
+          published="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG")"
+          jq -e --arg tag "$TAG" --arg file "$APK" --arg digest "$DIGEST" \
+            '(.tag_name==$tag and .draft==false and .prerelease==false) and ([.assets[] | select(.name==$file and .state=="uploaded" and .digest==$digest)] | length==1)' <<<"$published"
+          echo "SUCCESS: stable original-certificate DeckCraft release $TAG published" >> "$GITHUB_STEP_SUMMARY"

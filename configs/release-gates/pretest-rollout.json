@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "automatic_workflows": {
+    "PhotoCraft v0.24.2 Android.2 - published feature migration and ARM64 TEST": {
+      "app": "photocraft",
+      "path": ".github/workflows/photocraft-v0242-android2-preservation-audit.yml",
+      "branch": "integration/photocraft-v0242-android2-preserve-20261207"
+    },
+    "VectorCraft v0.25.2-android.1 Upstream Integration ARM64 TEST ONLY": {
+      "app": "vectorcraft",
+      "path": ".github/workflows/vectorcraft-v0252-android1-test-apk.yml",
+      "branch": "integration/vectorcraft-v0252-android1-20261206"
+    },
+    "WordCraft v0.20.1 Android.6 Clean Runtime Port ARM64 TEMP TEST ONLY": {
+      "app": "wordcraft",
+      "path": ".github/workflows/wordcraft-v0201-clean-port-test.yml",
+      "branch": "integration/wordcraft-v0201-clean-port-20261207"
+    },
+    "PDFCraft fresh input and ARM64 candidate gate": {
+      "app": "pdfcraft",
+      "path": ".github/workflows/pdfcraft-fresh-input-gate.yml",
+      "branch": "integration/pdfcraft-v0232-fresh"
+    },
+    "FilmCraft v0.21.0 Android.2 input and theme recovery TEST (DISPOSABLE)": {
+      "app": "filmcraft",
+      "path": ".github/workflows/filmcraft-v0210-android1-test.yml",
+      "branch": "integration/filmcraft-v0210-android1-20261207"
+    },
+    "EffectCraft v0.26.0-android.3 isolated ARM64 integration test": {
+      "app": "effectcraft",
+      "path": ".github/workflows/effectcraft-v0260-android1-test.yml",
+      "branch": "integration/effectcraft-v0260-android1-20261207"
+    }
+  },
+  "manual_apps": [
+    "photocraft",
+    "vectorcraft",
+    "wordcraft",
+    "pdfcraft",
+    "filmcraft",
+    "effectcraft",
+    "deckcraft",
+    "gridcraft",
+    "designcraft",
+    "lightcraft",
+    "cadcraft",
+    "artcraft-launcher",
+    "soundcraft",
+    "figcraft"
+  ]
+}

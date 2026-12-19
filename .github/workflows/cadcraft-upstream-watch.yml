@@ -1,0 +1,50 @@
+name: CADCraft official upstream watch (review only)
+
+on:
+  schedule:
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cadcraft-upstream-watch.yml'
+      - 'tools/cadcraft/watch_upstream.py'
+      - 'tools/cadcraft/source-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cadcraft-stable-upstream-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'KosmosSG/artcraft-android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Validate offline watcher logic
+        run: python3 tools/cadcraft/watch_upstream.py --self-test
+
+      - name: Check official stable upstream and open review issue if newer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/cadcraft/watch_upstream.py --open-issue
+
+      - name: Retain upstream report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadcraft-official-upstream-review
+          path: reports/cadcraft-upstream-report.json
+          if-no-files-found: warn
+          retention-days: 30
